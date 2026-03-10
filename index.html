@@ -1,745 +1,860 @@
-import React, { useState, useEffect } from 'react';
-import { Settings, Crosshair, Monitor, Copy, Check, Search, User, Zap, Eye, Crosshair as CrosshairIcon, Cpu, Terminal, Gauge, Mouse, Sliders } from 'lucide-react';
-
-const App = () => {
-  const [activeTab, setActiveTab] = useState('viewmodel'); // Test için viewmodel varsayılan yapıldı, istersen 'crosshair' yapabilirsin.
-  const [copySuccess, setCopySuccess] = useState('');
-  const [selectedProId, setSelectedProId] = useState('m0nesy');
-  
-  // Crosshair State
-  const [chSettings, setChSettings] = useState({
-    size: 2,
-    thickness: 1,
-    gap: -1,
-    outline: 0,
-    outlineThickness: 1,
-    color: '#00FF00',
-    alpha: 255,
-    dot: false,
-    fixed: true
-  });
-
-  // Viewmodel State
-  const [vmSettings, setVmSettings] = useState({
-    fov: 68,
-    x: 2.5,
-    y: 0,
-    z: -1.5,
-  });
-
-  // Pro Players Data
-  const proPlayers = [
-    { name: 's1mple', team: 'NAVI', role: 'AWPer', crosshair: 'CSGO-72733-GvE6A-zYp34-mO79E-86YfN', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-    { name: 'ZywOo', team: 'Vitality', role: 'AWPer', crosshair: 'CSGO-CRZpe-X763h-38p66-8X99A-S66YF', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-    { name: 'NiKo', team: 'G2', role: 'Rifler', crosshair: 'CSGO-Lxoav-S66YF-8X99A-38p66-CRZpe', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-    { name: 'm0NESY', team: 'G2', role: 'AWPer', crosshair: 'CSGO-72733-GvE6A-zYp34-mO79E-86YfN', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-    { name: 'donk', team: 'Spirit', role: 'Rifler', crosshair: 'CSGO-HRUf6-79Y69-8X99A-38p66-CRZpe', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-    { name: 'ropz', team: 'FaZe', role: 'Lurker', crosshair: 'CSGO-aMQzo-xoD9w-WcPbP-jX85E-o3HcF', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
-  ];
-
-  // Detailed Pro Equipment & Monitor Settings
-  const detailedProSettings = [
-    {
-      id: 'm0nesy', name: 'm0NESY', team: 'G2', role: 'AWPer',
-      mouse: { dpi: 400, sens: 2.00, edpi: 800, hz: 2000, zoom: 1.00 },
-      video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 },
-      zowie: { model: 'ZOWIE XL2586X', mode: 'Gamer 1', blackEq: 10, colorVib: 12, dyac: 'Premium', brightness: 80, contrast: 50, sharpness: 10 }
-    },
-    {
-      id: 'niko', name: 'NiKo', team: 'G2', role: 'Rifler',
-      mouse: { dpi: 400, sens: 1.51, edpi: 604, hz: 4000, zoom: 1.00 },
-      video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 },
-      zowie: { model: 'ZOWIE XL2586X', mode: 'FPS1', blackEq: 5, colorVib: 10, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 7 }
-    },
-    {
-      id: 'donk', name: 'donk', team: 'Spirit', role: 'Rifler',
-      mouse: { dpi: 800, sens: 1.25, edpi: 1000, hz: 1000, zoom: 1.00 },
-      video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 360 },
-      zowie: { model: 'ZOWIE XL2566K', mode: 'Gamer 1', blackEq: 12, colorVib: 14, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 10 }
-    },
-    {
-      id: 'zywoo', name: 'ZywOo', team: 'Vitality', role: 'AWPer',
-      mouse: { dpi: 400, sens: 2.00, edpi: 800, hz: 1000, zoom: 1.00 },
-      video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 },
-      zowie: { model: 'ZOWIE XL2586X', mode: 'FPS1', blackEq: 10, colorVib: 12, dyac: 'High', brightness: 80, contrast: 50, sharpness: 7 }
-    },
-    {
-      id: 's1mple', name: 's1mple', team: 'NAVI', role: 'AWPer',
-      mouse: { dpi: 400, sens: 3.09, edpi: 1236, hz: 1000, zoom: 1.00 },
-      video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 360 },
-      zowie: { model: 'ZOWIE XL2566K', mode: 'FPS1', blackEq: 12, colorVib: 12, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 7 }
-    }
-  ];
-
-  const copyToClipboard = (text, label) => {
-    const el = document.createElement('textarea');
-    el.value = text;
-    document.body.appendChild(el);
-    el.select();
-    document.execCommand('copy');
-    document.body.removeChild(el);
-    setCopySuccess(label);
-    setTimeout(() => setCopySuccess(''), 2000);
-  };
-
-  const CrosshairPreview = () => {
-    const { size, thickness, gap, color, alpha, dot, outline, outlineThickness } = chSettings;
-    const opacity = alpha / 255;
-    
-    return (
-      <div className="relative w-full h-80 bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl group">
-        {/* Mock CS2 Background (Dust 2 Mid) */}
-        <div className="absolute inset-0 opacity-50 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000)' }}></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
-        <div className="absolute w-4 h-4 border border-white/5 pointer-events-none"></div>
-
-        {/* Crosshair Rendering */}
-        <div className="relative z-10" style={{ opacity }}>
-          {dot && (
-            <div className="absolute bg-current" style={{ width: `${thickness}px`, height: `${thickness}px`, left: `-${thickness/2}px`, top: `-${thickness/2}px`, color: color, boxShadow: outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none' }} />
-          )}
-          <div className="absolute bg-current" style={{ width: `${thickness}px`, height: `${size * 4}px`, left: `-${thickness/2}px`, bottom: `${gap + (dot ? thickness/2 : 0)}px`, color: color, boxShadow: outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none' }} />
-          <div className="absolute bg-current" style={{ width: `${thickness}px`, height: `${size * 4}px`, left: `-${thickness/2}px`, top: `${gap + (dot ? thickness/2 : 0)}px`, color: color, boxShadow: outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none' }} />
-          <div className="absolute bg-current" style={{ height: `${thickness}px`, width: `${size * 4}px`, top: `-${thickness/2}px`, right: `${gap + (dot ? thickness/2 : 0)}px`, color: color, boxShadow: outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none' }} />
-          <div className="absolute bg-current" style={{ height: `${thickness}px`, width: `${size * 4}px`, top: `-${thickness/2}px`, left: `${gap + (dot ? thickness/2 : 0)}px`, color: color, boxShadow: outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none' }} />
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
-      {/* Background Grid & Glow Effect */}
-      <div className="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none"></div>
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full h-96 bg-orange-500/10 blur-[120px] pointer-events-none rounded-full"></div>
-
-      {/* Navigation */}
-      <nav className="border-b border-white/5 bg-slate-950/60 backdrop-blur-xl sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-orange-400 to-orange-600 p-2.5 rounded-xl shadow-lg shadow-orange-500/20">
-              <Zap className="text-white fill-current" size={24} />
-            </div>
-            <h1 className="text-3xl font-black tracking-tighter italic drop-shadow-md">CS2<span className="text-orange-500">PRO</span>LAB</h1>
-          </div>
-          <div className="hidden md:flex bg-slate-900/50 p-1.5 rounded-xl border border-white/5">
-            <button onClick={() => setActiveTab('viewmodel')} className={`px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 ${activeTab === 'viewmodel' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>Viewmodel</button>
-            <button onClick={() => setActiveTab('crosshair')} className={`px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 ${activeTab === 'crosshair' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>Crosshair</button>
-            <button onClick={() => setActiveTab('pro')} className={`px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 ${activeTab === 'pro' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>Pro Database</button>
-            <button onClick={() => setActiveTab('performance')} className={`px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 ${activeTab === 'performance' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>Performans</button>
-            <button onClick={() => setActiveTab('equipment')} className={`px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 ${activeTab === 'equipment' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>Ekipman</button>
-          </div>
-        </div>
-      </nav>
-
-      <main className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 PRO LAB</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Özel animasyonlar ve stiller */
+        .perspective-1000 { perspective: 1000px; }
+        .perspective-800 { perspective: 800px; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .zoom-in-95 { animation: zoomIn 0.5s ease-out forwards; }
         
-        {/* CROSSHAIR TAB */}
-        {activeTab === 'crosshair' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 animate-in fade-in zoom-in-95 duration-500">
-            {/* Editor Side */}
-            <div className="lg:col-span-5 space-y-6">
-              <div>
-                <h2 className="text-4xl font-black tracking-tight mb-2 flex items-center gap-3">
-                  <CrosshairIcon className="text-orange-500" size={32} /> Nişangah Atölyesi
-                </h2>
-                <p className="text-slate-400 text-lg">Hassasiyetini mükemmelleştir. Değerleri kaydırarak anında önizle.</p>
-              </div>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Slider özel görünüm */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #f97316;
+            cursor: pointer;
+            margin-top: -4px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden">
 
-              <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-3xl border border-white/10 shadow-xl space-y-8">
-                {/* Sliders */}
-                <div className="space-y-6">
-                  {[
-                    { label: 'Uzunluk', key: 'size', min: 0, max: 20, step: 0.1 },
-                    { label: 'Kalınlık', key: 'thickness', min: 0.5, max: 10, step: 0.5 },
-                    { label: 'Boşluk', key: 'gap', min: -10, max: 10, step: 1 },
-                    { label: 'Saydamlık', key: 'alpha', min: 0, max: 255, step: 1 },
-                  ].map((slider) => (
-                    <div key={slider.key} className="space-y-3">
-                      <div className="flex justify-between text-sm font-bold text-slate-300">
-                        <label>{slider.label}</label>
-                        <span className="text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">{chSettings[slider.key]}</span>
-                      </div>
-                      <input 
-                        type="range" min={slider.min} max={slider.max} step={slider.step} 
-                        value={chSettings[slider.key]} 
-                        onChange={(e) => setChSettings({...chSettings, [slider.key]: parseFloat(e.target.value)})} 
-                        className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-orange-500" 
-                      />
-                    </div>
-                  ))}
-                </div>
+    <!-- Background Grid & Glow Effect -->
+    <div class="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0"></div>
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full h-96 bg-orange-500/10 blur-[120px] pointer-events-none rounded-full z-0"></div>
 
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
-                  <label className="flex items-center gap-3 bg-slate-950/50 p-4 rounded-xl border border-white/5 cursor-pointer hover:border-orange-500/50 transition-colors group">
-                    <div className="relative flex items-center justify-center">
-                      <input type="checkbox" checked={chSettings.dot} onChange={(e) => setChSettings({...chSettings, dot: e.target.checked})} className="sr-only" />
-                      <div className={`w-6 h-6 rounded border ${chSettings.dot ? 'bg-orange-500 border-orange-500' : 'border-slate-600 group-hover:border-orange-500'} transition-colors flex items-center justify-center`}>
-                        {chSettings.dot && <Check size={14} className="text-white" />}
-                      </div>
-                    </div>
-                    <span className="font-semibold text-sm">Merkez Nokta</span>
-                  </label>
-                  <label className="flex items-center gap-3 bg-slate-950/50 p-4 rounded-xl border border-white/5 cursor-pointer hover:border-orange-500/50 transition-colors group">
-                    <div className="relative flex items-center justify-center">
-                      <input type="checkbox" checked={chSettings.outline > 0} onChange={(e) => setChSettings({...chSettings, outline: e.target.checked ? 1 : 0})} className="sr-only" />
-                      <div className={`w-6 h-6 rounded border ${chSettings.outline > 0 ? 'bg-orange-500 border-orange-500' : 'border-slate-600 group-hover:border-orange-500'} transition-colors flex items-center justify-center`}>
-                        {chSettings.outline > 0 && <Check size={14} className="text-white" />}
-                      </div>
-                    </div>
-                    <span className="font-semibold text-sm">Dış Çizgi</span>
-                  </label>
+    <!-- Navigation -->
+    <nav class="border-b border-white/5 bg-slate-950/60 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-gradient-to-br from-orange-400 to-orange-600 p-2.5 rounded-xl shadow-lg shadow-orange-500/20">
+                    <i data-lucide="zap" class="text-white fill-current w-6 h-6"></i>
                 </div>
-
-                <div className="space-y-3 pt-4 border-t border-white/5">
-                  <label className="text-sm font-bold text-slate-300 block">Renk Paleti</label>
-                  <div className="flex flex-wrap gap-3">
-                    {['#00FF00', '#FF0000', '#00FFFF', '#FFFF00', '#FF00FF', '#FFFFFF', '#000000', '#FFA500'].map(c => (
-                      <button 
-                        key={c} 
-                        onClick={() => setChSettings({...chSettings, color: c})}
-                        className={`w-10 h-10 rounded-xl border-2 ${chSettings.color === c ? 'border-orange-500 scale-110 shadow-lg shadow-orange-500/20' : 'border-transparent hover:scale-105 hover:border-white/20'} transition-all`}
-                        style={{ backgroundColor: c }}
-                        title={c}
-                      />
-                    ))}
-                    <div className="relative w-10 h-10 rounded-xl overflow-hidden border-2 border-slate-700 hover:border-orange-500 transition-colors shadow-inner flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900">
-                      <input type="color" value={chSettings.color} onChange={(e) => setChSettings({...chSettings, color: e.target.value})} className="absolute -inset-2 w-16 h-16 cursor-pointer opacity-0" title="Özel Renk" />
-                      <div className="w-4 h-4 rounded-full" style={{backgroundColor: chSettings.color}}></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                <h1 class="text-3xl font-black tracking-tighter italic drop-shadow-md">CS2<span class="text-orange-500">PRO</span>LAB</h1>
             </div>
+            <!-- Mobile Menu Button (Optional, omitted for brevity, focusing on desktop tabs) -->
+            <div class="hidden md:flex bg-slate-900/50 p-1.5 rounded-xl border border-white/5" id="nav-tabs">
+                <button data-tab="viewmodel" class="tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 bg-orange-500 text-white shadow-lg shadow-orange-500/25">Viewmodel</button>
+                <button data-tab="crosshair" class="tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 text-slate-400 hover:text-white hover:bg-white/5">Crosshair</button>
+                <button data-tab="pro" class="tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 text-slate-400 hover:text-white hover:bg-white/5">Pro Database</button>
+                <button data-tab="performance" class="tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 text-slate-400 hover:text-white hover:bg-white/5">Performans</button>
+                <button data-tab="equipment" class="tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 text-slate-400 hover:text-white hover:bg-white/5">Ekipman</button>
+            </div>
+        </div>
+    </nav>
 
-            {/* Preview Side */}
-            <div className="lg:col-span-7 flex flex-col justify-start space-y-8 mt-12 lg:mt-0">
-              <CrosshairPreview />
-              
-              <div className="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-3xl rounded-full"></div>
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                   <Copy size={20} className="text-orange-500" /> Konsol Kodun Hazır
-                </h3>
-                <div className="bg-black/50 backdrop-blur-sm p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed relative border border-white/5 group-hover:border-orange-500/30 transition-colors">
-                  cl_crosshairsize {chSettings.size}; cl_crosshairthickness {chSettings.thickness}; cl_crosshairgap {chSettings.gap}; cl_crosshair_drawoutline {chSettings.outline}; cl_crosshairdot {chSettings.dot ? 1 : 0}; cl_crosshairalpha {chSettings.alpha}; cl_crosshaircolor_b {parseInt(chSettings.color.slice(5,7), 16)}; cl_crosshaircolor_g {parseInt(chSettings.color.slice(3,5), 16)}; cl_crosshaircolor_r {parseInt(chSettings.color.slice(1,3), 16)};
-                  
-                  <button 
-                    onClick={() => copyToClipboard(`cl_crosshairsize ${chSettings.size}; cl_crosshairthickness ${chSettings.thickness}; cl_crosshairgap ${chSettings.gap}; cl_crosshair_drawoutline ${chSettings.outline}; cl_crosshairdot ${chSettings.dot ? 1 : 0}; cl_crosshairalpha ${chSettings.alpha};`, 'crosshair')}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 font-bold"
-                  >
-                    {copySuccess === 'crosshair' ? <><Check size={18} /> Kopyalandı</> : <><Copy size={18} /> Kopyala</>}
-                  </button>
+    <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+
+        <!-- ================= VIEWMODEL TAB ================= -->
+        <section id="tab-viewmodel" class="tab-content block">
+            <div class="max-w-7xl mx-auto space-y-12 fade-in zoom-in-95">
+                <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
+                    <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
+                        <i data-lucide="monitor" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Dinamik Viewmodel</h2>
+                    <p class="text-slate-400 text-lg">Gerçek zamanlı render motorumuzla silahınızın ekrandaki pozisyonunu ayarlayın. 1. şahıs bakış açısıyla anında önizleyin.</p>
                 </div>
-              </div>
+    
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-10 bg-slate-900/30 p-4 md:p-8 rounded-[40px] border border-white/5 backdrop-blur-sm">
+                    <!-- Editor -->
+                    <div class="xl:col-span-5 bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col justify-center">
+                        <h3 class="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight">
+                            <i data-lucide="settings" class="text-orange-500 w-7 h-7"></i> Kamera Ayarları
+                        </h3>
+                        
+                        <div class="space-y-8">
+                            <!-- FOV -->
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <label class="text-sm font-bold text-slate-200 block">Görüş Açısı (FOV)</label>
+                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın kameraya olan uzaklığı</span>
+                                    </div>
+                                    <span id="vm-val-fov" class="text-xl font-black text-orange-400 font-mono w-12 text-right">68</span>
+                                </div>
+                                <input type="range" id="vm-fov" min="54" max="68" step="1" value="68" class="w-full h-3 bg-slate-950 rounded-full appearance-none cursor-pointer border border-white/5">
+                            </div>
+                            <!-- X Offset -->
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <label class="text-sm font-bold text-slate-200 block">X Ekseni (Sağ/Sol)</label>
+                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın yatay pozisyonu</span>
+                                    </div>
+                                    <span id="vm-val-x" class="text-xl font-black text-orange-400 font-mono w-12 text-right">2.5</span>
+                                </div>
+                                <input type="range" id="vm-x" min="-2.5" max="2.5" step="0.1" value="2.5" class="w-full h-3 bg-slate-950 rounded-full appearance-none cursor-pointer border border-white/5">
+                            </div>
+                            <!-- Y Offset -->
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <label class="text-sm font-bold text-slate-200 block">Y Ekseni (İleri/Geri)</label>
+                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın derinlik pozisyonu</span>
+                                    </div>
+                                    <span id="vm-val-y" class="text-xl font-black text-orange-400 font-mono w-12 text-right">0</span>
+                                </div>
+                                <input type="range" id="vm-y" min="-2.0" max="2.0" step="0.1" value="0" class="w-full h-3 bg-slate-950 rounded-full appearance-none cursor-pointer border border-white/5">
+                            </div>
+                            <!-- Z Offset -->
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <label class="text-sm font-bold text-slate-200 block">Z Ekseni (Yukarı/Aşağı)</label>
+                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın dikey pozisyonu</span>
+                                    </div>
+                                    <span id="vm-val-z" class="text-xl font-black text-orange-400 font-mono w-12 text-right">-1.5</span>
+                                </div>
+                                <input type="range" id="vm-z" min="-2.0" max="2.0" step="0.1" value="-1.5" class="w-full h-3 bg-slate-950 rounded-full appearance-none cursor-pointer border border-white/5">
+                            </div>
+                        </div>
+                    </div>
+    
+                    <!-- Preview & Code -->
+                    <div class="xl:col-span-7 flex flex-col space-y-6">
+                        <div class="relative w-full h-[450px] bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl perspective-800">
+                            <div class="absolute inset-0 opacity-40 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200')"></div>
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
+                            <div class="absolute top-1/2 left-1/2 w-2 h-2 bg-green-400 rounded-full -translate-x-1/2 -translate-y-1/2 shadow-[0_0_8px_#4ade80] z-20"></div> 
+                            
+                            <!-- 1st Person Weapon SVG -->
+                            <div id="vm-weapon-container" class="absolute bottom-0 z-10 transition-transform duration-100 ease-out will-change-transform" style="right: 10%; transform-origin: bottom right;">
+                                <svg width="450" height="350" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_25px_35px_rgba(0,0,0,0.8)]">
+                                    <defs>
+                                        <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#374151" /><stop offset="1" stop-color="#111827" /></linearGradient>
+                                        <linearGradient id="metalLight" x1="0" y1="0" x2="300" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#4b5563" /><stop offset="1" stop-color="#1f2937" /></linearGradient>
+                                        <linearGradient id="accent" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#1f2937" /><stop offset="1" stop-color="#030712" /></linearGradient>
+                                    </defs>
+                                    <path d="M 380 400 L 500 400 L 500 280 L 420 220 Z" fill="url(#accent)" />
+                                    <path d="M 280 280 L 450 200 L 400 120 L 220 180 Z" fill="url(#metalDark)" stroke="#000" stroke-width="1" />
+                                    <path d="M 220 180 L 400 120 L 380 100 L 200 160 Z" fill="#1f2937" />
+                                    <path d="M 205 158 L 385 105 L 380 95 L 200 148 Z" fill="#111827" />
+                                    <path d="M 260 250 L 320 220 L 290 350 L 230 370 Z" fill="url(#accent)" />
+                                    <path d="M 265 255 L 285 245 L 265 345 L 245 355 Z" fill="#111827" />
+                                    <path d="M 200 160 L 380 100 L 160 50 L 80 110 Z" fill="url(#metalLight)" />
+                                    <path d="M 180 140 L 250 110 L 240 100 L 170 130 Z" fill="#111827" opacity="0.6" />
+                                    <path d="M 150 115 L 220 85 L 210 75 L 140 105 Z" fill="#111827" opacity="0.6" />
+                                    <path d="M 80 110 L 160 50 L 60 20 L 20 70 Z" fill="url(#metalDark)" />
+                                    <path d="M 20 70 L 60 20 L 30 10 L 0 50 Z" fill="#111827" />
+                                    <path d="M 280 150 L 310 140 L 300 90 L 270 100 Z" fill="#030712" />
+                                    <path d="M 60 250 C 80 200, 150 150, 180 140 C 160 170, 100 230, 80 280 Z" fill="#1c1917" class="drop-shadow-lg" />
+                                    <path d="M 150 150 C 170 130, 210 100, 230 100 C 210 120, 180 160, 170 170 Z" fill="#292524" />
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl relative overflow-hidden group">
+                            <div class="absolute -right-10 -top-10 w-40 h-40 bg-orange-500/20 blur-3xl rounded-full"></div>
+                            <h3 class="text-lg font-bold mb-3 flex items-center gap-2 text-white">
+                                <i data-lucide="settings" class="text-orange-500 w-5 h-5"></i> Yapılandırma Kodu
+                            </h3>
+                            <div class="bg-slate-950 p-4 rounded-2xl text-sm font-mono text-orange-400 break-all leading-relaxed relative border border-white/5">
+                                <span id="vm-code">viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 0;</span>
+                                <button onclick="copyCode('vm-code', this)" class="absolute right-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-slate-800 hover:bg-orange-500 text-white rounded-lg transition-all flex items-center gap-2 font-bold text-xs uppercase tracking-wider">
+                                    <i data-lucide="copy" class="w-4 h-4"></i> <span class="btn-text">Kopyala</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        )}
+        </section>
 
-        {/* PRO DATABASE TAB */}
-        {activeTab === 'pro' && (
-          <div className="space-y-10 animate-in fade-in zoom-in-95 duration-500">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-slate-900/40 border border-white/5 p-8 rounded-3xl backdrop-blur-md">
-              <div className="max-w-xl">
-                <h2 className="text-4xl font-black mb-3 tracking-tight">Pro Veritabanı</h2>
-                <p className="text-slate-400 text-lg">Dünyanın en iyi CS2 oyuncularının güncel konfigürasyonlarını keşfet ve anında kendi oyununa uyarla.</p>
-              </div>
-              <div className="relative w-full md:w-80">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={20} />
-                <input type="text" placeholder="Oyuncu ara (örn: s1mple)" className="bg-slate-950 border border-slate-800 rounded-2xl py-4 pl-12 pr-4 w-full focus:outline-none focus:border-orange-500 transition-colors shadow-inner text-white font-medium" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {proPlayers.map((player) => (
-                <div key={player.name} className="bg-gradient-to-b from-slate-900 to-slate-950 border border-white/5 rounded-3xl p-1 overflow-hidden hover:border-orange-500/50 transition-all group shadow-xl">
-                  <div className="bg-slate-950/50 rounded-[23px] p-6 h-full flex flex-col relative">
-                    {/* Decorative Background Blur */}
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[80px] rounded-full group-hover:bg-orange-500/10 transition-colors"></div>
+        <!-- ================= CROSSHAIR TAB ================= -->
+        <section id="tab-crosshair" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 fade-in zoom-in-95">
+                <!-- Editor Side -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <h2 class="text-4xl font-black tracking-tight mb-2 flex items-center gap-3">
+                            <i data-lucide="crosshair" class="text-orange-500 w-8 h-8"></i> Nişangah Atölyesi
+                        </h2>
+                        <p class="text-slate-400 text-lg">Hassasiyetini mükemmelleştir. Değerleri kaydırarak anında önizle.</p>
+                    </div>
+    
+                    <div class="bg-slate-900/60 backdrop-blur-md p-8 rounded-3xl border border-white/10 shadow-xl space-y-8">
+                        <!-- Sliders -->
+                        <div class="space-y-6">
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-sm font-bold text-slate-300"><label>Uzunluk</label><span id="ch-val-size" class="text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">2</span></div>
+                                <input type="range" id="ch-size" min="0" max="20" step="0.1" value="2" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-sm font-bold text-slate-300"><label>Kalınlık</label><span id="ch-val-thickness" class="text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">1</span></div>
+                                <input type="range" id="ch-thickness" min="0.5" max="10" step="0.5" value="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-sm font-bold text-slate-300"><label>Boşluk</label><span id="ch-val-gap" class="text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">-1</span></div>
+                                <input type="range" id="ch-gap" min="-10" max="10" step="1" value="-1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-sm font-bold text-slate-300"><label>Saydamlık</label><span id="ch-val-alpha" class="text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">255</span></div>
+                                <input type="range" id="ch-alpha" min="0" max="255" step="1" value="255" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+    
+                        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                            <label class="flex items-center gap-3 bg-slate-950/50 p-4 rounded-xl border border-white/5 cursor-pointer hover:border-orange-500/50 transition-colors group">
+                                <div class="relative flex items-center justify-center">
+                                    <input type="checkbox" id="ch-dot" class="sr-only">
+                                    <div id="ch-dot-ui" class="w-6 h-6 rounded border border-slate-600 transition-colors flex items-center justify-center"></div>
+                                </div>
+                                <span class="font-semibold text-sm">Merkez Nokta</span>
+                            </label>
+                            <label class="flex items-center gap-3 bg-slate-950/50 p-4 rounded-xl border border-white/5 cursor-pointer hover:border-orange-500/50 transition-colors group">
+                                <div class="relative flex items-center justify-center">
+                                    <input type="checkbox" id="ch-outline" class="sr-only">
+                                    <div id="ch-outline-ui" class="w-6 h-6 rounded border border-slate-600 transition-colors flex items-center justify-center"></div>
+                                </div>
+                                <span class="font-semibold text-sm">Dış Çizgi</span>
+                            </label>
+                        </div>
+    
+                        <div class="space-y-3 pt-4 border-t border-white/5">
+                            <label class="text-sm font-bold text-slate-300 block">Renk Paleti</label>
+                            <div class="flex flex-wrap gap-3" id="color-palette">
+                                <!-- Colors injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- Preview Side -->
+                <div class="lg:col-span-7 flex flex-col justify-start space-y-8 mt-12 lg:mt-0">
+                    <div class="relative w-full h-80 bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl group">
+                        <div class="absolute inset-0 opacity-50 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000')"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+                        <div class="absolute w-4 h-4 border border-white/5 pointer-events-none"></div>
+                        
+                        <!-- Crosshair Rendering -->
+                        <div id="ch-render-container" class="relative z-10">
+                            <div id="ch-render-dot" class="absolute bg-current hidden"></div>
+                            <div id="ch-render-top" class="absolute bg-current"></div>
+                            <div id="ch-render-bottom" class="absolute bg-current"></div>
+                            <div id="ch-render-left" class="absolute bg-current"></div>
+                            <div id="ch-render-right" class="absolute bg-current"></div>
+                        </div>
+                    </div>
                     
-                    <div className="flex items-center gap-4 mb-8 relative z-10">
-                      <div className="w-16 h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl flex items-center justify-center text-orange-500 group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg border border-white/5">
-                        <User size={30} />
-                      </div>
-                      <div>
-                        <h4 className="font-black text-2xl tracking-tight text-white">{player.name}</h4>
-                        <div className="flex gap-2 items-center mt-1">
-                          <span className="text-orange-400 font-bold text-sm bg-orange-500/10 px-2 py-0.5 rounded">{player.team}</span>
-                          <span className="text-slate-500 text-xs font-semibold uppercase">{player.role}</span>
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-3xl rounded-full"></div>
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                           <i data-lucide="copy" class="text-orange-500 w-5 h-5"></i> Konsol Kodun Hazır
+                        </h3>
+                        <div class="bg-black/50 backdrop-blur-sm p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed relative border border-white/5 group-hover:border-orange-500/30 transition-colors">
+                            <span id="ch-code"></span>
+                            <button onclick="copyCode('ch-code', this)" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 font-bold">
+                                <i data-lucide="copy" class="w-4 h-4"></i> <span class="btn-text">Kopyala</span>
+                            </button>
                         </div>
-                      </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PRO DATABASE TAB ================= -->
+        <section id="tab-pro" class="tab-content hidden">
+            <div class="space-y-10 fade-in zoom-in-95">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-slate-900/40 border border-white/5 p-8 rounded-3xl backdrop-blur-md">
+                    <div class="max-w-xl">
+                        <h2 class="text-4xl font-black mb-3 tracking-tight">Pro Veritabanı</h2>
+                        <p class="text-slate-400 text-lg">Dünyanın en iyi CS2 oyuncularının güncel konfigürasyonlarını keşfet ve anında kendi oyununa uyarla.</p>
+                    </div>
+                    <div class="relative w-full md:w-80">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5"></i>
+                        <input type="text" id="pro-search" placeholder="Oyuncu ara (örn: s1mple)" class="bg-slate-950 border border-slate-800 rounded-2xl py-4 pl-12 pr-4 w-full focus:outline-none focus:border-orange-500 transition-colors shadow-inner text-white font-medium">
+                    </div>
+                </div>
+                <!-- Pro Cards Container -->
+                <div id="pro-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PERFORMANCE TAB ================= -->
+        <section id="tab-performance" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto space-y-12 fade-in zoom-in-95">
+                <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
+                    <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
+                        <i data-lucide="gauge" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Maksimum FPS & Performans</h2>
+                    <p class="text-slate-400 text-lg">CS2 motorundan en yüksek verimi almak için kanıtlanmış başlatma seçenekleri, konsol komutları ve oyun içi ayarlar.</p>
+                </div>
+    
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
+                    <!-- Launch Options -->
+                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
+                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
+                            <i data-lucide="terminal" class="text-orange-500 w-7 h-7"></i> Başlatma Seçenekleri
+                        </h3>
+                        <p class="text-slate-400 mb-6 text-sm relative z-10">Steam'de CS2'ye sağ tıklayıp Özellikler > Genel sekmesindeki "Başlatma Seçenekleri" kısmına yapıştırın.</p>
+                        
+                        <div class="bg-black/50 p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed relative border border-white/5 group-hover:border-orange-500/30 transition-colors z-10">
+                            <span id="perf-launch">-novid -high +fps_max 0 -nojoy -vulkan</span>
+                            <button onclick="copyCode('perf-launch', this)" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-slate-800 hover:bg-orange-500 text-white rounded-xl shadow-lg transition-all flex items-center gap-2 font-bold">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        
+                        <ul class="mt-6 space-y-3 text-sm text-slate-300 relative z-10">
+                            <li class="flex items-start gap-2"><span class="text-orange-500 font-bold">-novid:</span> Başlangıçtaki introyu atlar.</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-500 font-bold">-high:</span> Oyuna yüksek CPU önceliği verir.</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-500 font-bold">+fps_max 0:</span> Menü ve oyun içi FPS limitini kaldırır.</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-500 font-bold">-nojoy:</span> Joystick desteğini kapatarak RAM tasarrufu sağlar.</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-500 font-bold">-vulkan:</span> (İsteğe bağlı) Vulkan API kullanır, bazı sistemlerde akıcılığı artırır.</li>
+                        </ul>
+                    </div>
+    
+                    <!-- Network Commands -->
+                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
+                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
+                            <i data-lucide="cpu" class="text-orange-500 w-7 h-7"></i> Ağ & Optimizasyon Komutları
+                        </h3>
+                        <p class="text-slate-400 mb-6 text-sm relative z-10">Oyun içi konsolu (~) açıp tek tek veya topluca yapıştırabilirsiniz.</p>
+                        <div class="space-y-4 relative z-10" id="perf-cmds-container">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+    
+                    <!-- Video Settings -->
+                    <div class="lg:col-span-2 bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-32 bg-orange-500/5 blur-[80px] rounded-full"></div>
+                        <h3 class="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight text-white relative z-10 justify-center">
+                            <i data-lucide="monitor" class="text-orange-500 w-7 h-7"></i> Rekabetçi Video Ayarları
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
+                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Çözünürlük & Ekran</h4>
+                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Görüntü Modu</span> <span class="text-white">Tam Ekran</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Çözünürlük</span> <span class="text-white">4:3 (Stretched)*</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Yenileme Hızı</span> <span class="text-white">Maksimum (Hz)</span></li>
+                                </ul>
+                                <p class="text-[10px] text-slate-500 mt-3">*Pro oyuncuların %80'i rakip modellerini genişletmek için 4:3 kullanır.</p>
+                            </div>
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
+                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (1)</h4>
+                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Oyuncu Kontrastı</span> <span class="text-green-400">Açık</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Dikey Eşitleme</span> <span class="text-red-400">Kapalı</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>MSAA</span> <span class="text-white">4x veya 8x</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Gölge Kalitesi</span> <span class="text-orange-400">Yüksek*</span></li>
+                                </ul>
+                                <p class="text-[10px] text-slate-500 mt-3">*CS2'de oyuncu gölgeleri avantaj sağlar. Yüksekte tutulmalı.</p>
+                            </div>
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
+                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (2)</h4>
+                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Model / Doku</span> <span class="text-white">Düşük</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Shader Detayı</span> <span class="text-white">Düşük</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Parçacık Detayı</span> <span class="text-white">Düşük</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Ortam Kapatma</span> <span class="text-white">Kapalı</span></li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
+                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Yeni Teknolojiler</h4>
+                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>NVIDIA Reflex</span> <span class="text-green-400">Açık + Takviye</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>FSR</span> <span class="text-red-400">Kapalı</span></li>
+                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>HDR</span> <span class="text-white">Performans</span></li>
+                                </ul>
+                                <p class="text-[10px] text-slate-500 mt-3">FSR (FidelityFX) açmak FPS artırır ancak görüntüyü çok bulanıklaştırır.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= EQUIPMENT TAB ================= -->
+        <section id="tab-equipment" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto space-y-10 fade-in zoom-in-95">
+                <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
+                    <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
+                        <i data-lucide="sliders" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Pro Ekipman & Zowie Ayarları</h2>
+                    <p class="text-slate-400 text-lg">Yıldız oyuncuların kullandığı fare hassasiyetleri, oyun içi görüntü ayarları ve Zowie monitör profilleri.</p>
+                </div>
+    
+                <div class="flex flex-col xl:flex-row gap-8 mt-12">
+                    <!-- Sidebar -->
+                    <div class="xl:w-1/4 space-y-4" id="eq-sidebar">
+                        <h3 class="text-lg font-bold text-slate-300 uppercase tracking-widest pl-2 mb-4">Oyuncu Seç</h3>
+                        <!-- Injected by JS -->
+                    </div>
+                    <!-- Details -->
+                    <div class="xl:w-3/4" id="eq-details">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 mt-20 relative z-10 bg-slate-950/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3 opacity-60">
+                <div class="bg-slate-800 p-2 rounded-lg"><i data-lucide="zap" class="text-orange-500 w-4 h-4"></i></div>
+                <span class="font-black italic text-lg tracking-tight">CS2<span class="text-orange-500">PRO</span>LAB</span>
+            </div>
+            <p class="text-slate-500 text-sm font-medium">© 2024 CS2 PRO LAB. Tüm profesyonel konfigürasyonlar için elit merkez.</p>
+            <div class="flex gap-6 text-slate-400 text-sm font-bold uppercase tracking-wider">
+                <a href="#" class="hover:text-orange-500 transition-colors">Steam Topluluğu</a>
+                <a href="#" class="hover:text-orange-500 transition-colors">Discord</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State
+        let activeTab = 'viewmodel';
+        let selectedProId = 'm0nesy';
+        
+        let chSettings = { size: 2, thickness: 1, gap: -1, outline: 0, outlineThickness: 1, color: '#00FF00', alpha: 255, dot: false };
+        let vmSettings = { fov: 68, x: 2.5, y: 0, z: -1.5 };
+
+        // Data
+        const proPlayers = [
+            { name: 's1mple', team: 'NAVI', role: 'AWPer', crosshair: 'CSGO-72733-GvE6A-zYp34-mO79E-86YfN', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+            { name: 'ZywOo', team: 'Vitality', role: 'AWPer', crosshair: 'CSGO-CRZpe-X763h-38p66-8X99A-S66YF', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+            { name: 'NiKo', team: 'G2', role: 'Rifler', crosshair: 'CSGO-Lxoav-S66YF-8X99A-38p66-CRZpe', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+            { name: 'm0NESY', team: 'G2', role: 'AWPer', crosshair: 'CSGO-72733-GvE6A-zYp34-mO79E-86YfN', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+            { name: 'donk', team: 'Spirit', role: 'Rifler', crosshair: 'CSGO-HRUf6-79Y69-8X99A-38p66-CRZpe', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+            { name: 'ropz', team: 'FaZe', role: 'Lurker', crosshair: 'CSGO-aMQzo-xoD9w-WcPbP-jX85E-o3HcF', viewmodel: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 3' },
+        ];
+
+        const detailedProSettings = [
+            { id: 'm0nesy', name: 'm0NESY', team: 'G2', role: 'AWPer', mouse: { dpi: 400, sens: 2.00, edpi: 800, hz: 2000, zoom: 1.00 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 }, zowie: { model: 'ZOWIE XL2586X', mode: 'Gamer 1', blackEq: 10, colorVib: 12, dyac: 'Premium', brightness: 80, contrast: 50, sharpness: 10 } },
+            { id: 'niko', name: 'NiKo', team: 'G2', role: 'Rifler', mouse: { dpi: 400, sens: 1.51, edpi: 604, hz: 4000, zoom: 1.00 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 }, zowie: { model: 'ZOWIE XL2586X', mode: 'FPS1', blackEq: 5, colorVib: 10, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 7 } },
+            { id: 'donk', name: 'donk', team: 'Spirit', role: 'Rifler', mouse: { dpi: 800, sens: 1.25, edpi: 1000, hz: 1000, zoom: 1.00 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 360 }, zowie: { model: 'ZOWIE XL2566K', mode: 'Gamer 1', blackEq: 12, colorVib: 14, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 10 } },
+            { id: 'zywoo', name: 'ZywOo', team: 'Vitality', role: 'AWPer', mouse: { dpi: 400, sens: 2.00, edpi: 800, hz: 1000, zoom: 1.00 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 540 }, zowie: { model: 'ZOWIE XL2586X', mode: 'FPS1', blackEq: 10, colorVib: 12, dyac: 'High', brightness: 80, contrast: 50, sharpness: 7 } },
+            { id: 's1mple', name: 's1mple', team: 'NAVI', role: 'AWPer', mouse: { dpi: 400, sens: 3.09, edpi: 1236, hz: 1000, zoom: 1.00 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched', hz: 360 }, zowie: { model: 'ZOWIE XL2566K', mode: 'FPS1', blackEq: 12, colorVib: 12, dyac: 'Premium', brightness: 100, contrast: 50, sharpness: 7 } }
+        ];
+
+        const perfCmds = [
+            { cmd: 'rate 786432', desc: 'Maksimum ağ bant genişliği ayarı.' },
+            { cmd: 'cq_netgraph 1', desc: 'CS2\'nin yeni bağlantı/FPS grafik göstergesi.' },
+            { cmd: 'r_fullscreen_gamma 2.2', desc: 'Parlaklık/Gamma ayarı (Düşük değer = Daha parlak).' },
+            { cmd: 'cl_updaterate 128', desc: 'Tickrate güncellemelerini zorlar (Sub-tick için tavsiye edilir).' }
+        ];
+
+        const colors = ['#00FF00', '#FF0000', '#00FFFF', '#FFFF00', '#FF00FF', '#FFFFFF', '#000000', '#FFA500'];
+
+        // Core Functions
+        function init() {
+            lucide.createIcons();
+            setupTabs();
+            
+            // Render Static & Dynamic initial blocks
+            renderProDatabase();
+            renderPerfCommands();
+            renderEquipmentSidebar();
+            renderEquipmentDetails();
+            renderColors();
+            
+            // Add Listeners
+            setupCrosshairListeners();
+            setupViewmodelListeners();
+            
+            // Initial UI Updates
+            updateCrosshairUI();
+            updateViewmodelUI();
+
+            // Search listener
+            document.getElementById('pro-search').addEventListener('input', (e) => {
+                renderProDatabase(e.target.value.toLowerCase());
+            });
+        }
+
+        // TABS
+        function setupTabs() {
+            const buttons = document.querySelectorAll('.tab-btn');
+            const sections = document.querySelectorAll('.tab-content');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeTab = btn.getAttribute('data-tab');
                     
-                    <div className="space-y-5 flex-1 relative z-10">
-                      <div className="bg-slate-900/80 p-4 rounded-2xl border border-white/5">
-                        <span className="text-xs uppercase font-bold text-slate-500 tracking-widest block mb-2">Crosshair Paylaşım Kodu</span>
-                        <div className="flex items-center gap-2">
-                          <code className="bg-black/50 p-2.5 rounded-lg flex-1 text-xs truncate text-slate-300 font-mono select-all">{player.crosshair}</code>
-                          <button onClick={() => copyToClipboard(player.crosshair, player.name)} className="p-2.5 bg-orange-500/10 hover:bg-orange-500 text-orange-500 hover:text-white rounded-lg transition-colors">
-                            {copySuccess === player.name ? <Check size={16} /> : <Copy size={16} />}
-                          </button>
+                    // Update buttons
+                    buttons.forEach(b => {
+                        b.className = "tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 text-slate-400 hover:text-white hover:bg-white/5";
+                    });
+                    btn.className = "tab-btn px-6 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 bg-orange-500 text-white shadow-lg shadow-orange-500/25";
+                    
+                    // Update sections
+                    sections.forEach(s => s.classList.add('hidden'));
+                    document.getElementById(`tab-${activeTab}`).classList.remove('hidden');
+                });
+            });
+        }
+
+        // COPY
+        function copyCode(elementId, btnElem, directText = null) {
+            let textToCopy = directText;
+            if(!textToCopy) {
+                const el = document.getElementById(elementId);
+                textToCopy = el ? el.innerText || el.textContent : '';
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const originalHTML = btnElem.innerHTML;
+            btnElem.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> <span class="btn-text">Kopyalandı</span>`;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                btnElem.innerHTML = originalHTML;
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        // VIEWMODEL
+        function setupViewmodelListeners() {
+            ['fov', 'x', 'y', 'z'].forEach(key => {
+                document.getElementById(`vm-${key}`).addEventListener('input', (e) => {
+                    vmSettings[key] = parseFloat(e.target.value);
+                    document.getElementById(`vm-val-${key}`).innerText = vmSettings[key];
+                    updateViewmodelUI();
+                });
+            });
+        }
+
+        function updateViewmodelUI() {
+            // Update SVG transform
+            const svgContainer = document.getElementById('vm-weapon-container');
+            svgContainer.style.transform = `translateX(${vmSettings.x * 35}px) translateY(${-vmSettings.z * 35}px) translateZ(${vmSettings.y * 30}px) scale(${(vmSettings.fov / 68)}) rotateY(-12deg) rotateX(5deg) rotateZ(-2deg)`;
+            
+            // Update Code
+            document.getElementById('vm-code').innerText = `viewmodel_fov ${vmSettings.fov}; viewmodel_offset_x ${vmSettings.x}; viewmodel_offset_y ${vmSettings.y}; viewmodel_offset_z ${vmSettings.z}; viewmodel_presetpos 0;`;
+        }
+
+        // CROSSHAIR
+        function setupCrosshairListeners() {
+            ['size', 'thickness', 'gap', 'alpha'].forEach(key => {
+                document.getElementById(`ch-${key}`).addEventListener('input', (e) => {
+                    chSettings[key] = parseFloat(e.target.value);
+                    document.getElementById(`ch-val-${key}`).innerText = chSettings[key];
+                    updateCrosshairUI();
+                });
+            });
+            
+            document.getElementById('ch-dot').addEventListener('change', (e) => {
+                chSettings.dot = e.target.checked;
+                updateCrosshairUI();
+            });
+            
+            document.getElementById('ch-outline').addEventListener('change', (e) => {
+                chSettings.outline = e.target.checked ? 1 : 0;
+                updateCrosshairUI();
+            });
+        }
+
+        function updateCrosshairUI() {
+            const { size, thickness, gap, color, alpha, dot, outline, outlineThickness } = chSettings;
+            const opacity = alpha / 255;
+            const shadow = outline > 0 ? `0 0 0 ${outlineThickness}px black` : 'none';
+
+            // UI Checkboxes
+            document.getElementById('ch-dot-ui').innerHTML = dot ? `<i data-lucide="check" class="text-white w-4 h-4"></i>` : '';
+            document.getElementById('ch-dot-ui').className = `w-6 h-6 rounded border ${dot ? 'bg-orange-500 border-orange-500' : 'border-slate-600'} transition-colors flex items-center justify-center`;
+            
+            document.getElementById('ch-outline-ui').innerHTML = outline > 0 ? `<i data-lucide="check" class="text-white w-4 h-4"></i>` : '';
+            document.getElementById('ch-outline-ui').className = `w-6 h-6 rounded border ${outline > 0 ? 'bg-orange-500 border-orange-500' : 'border-slate-600'} transition-colors flex items-center justify-center`;
+            lucide.createIcons();
+
+            // Render Preview
+            document.getElementById('ch-render-container').style.opacity = opacity;
+            
+            const dotEl = document.getElementById('ch-render-dot');
+            if(dot) {
+                dotEl.style.display = 'block';
+                dotEl.style.width = `${thickness}px`; dotEl.style.height = `${thickness}px`;
+                dotEl.style.left = `-${thickness/2}px`; dotEl.style.top = `-${thickness/2}px`;
+                dotEl.style.color = color; dotEl.style.boxShadow = shadow;
+            } else {
+                dotEl.style.display = 'none';
+            }
+
+            const tEl = document.getElementById('ch-render-top');
+            tEl.style.width = `${thickness}px`; tEl.style.height = `${size*4}px`;
+            tEl.style.left = `-${thickness/2}px`; tEl.style.bottom = `${gap + (dot ? thickness/2 : 0)}px`;
+            tEl.style.color = color; tEl.style.boxShadow = shadow;
+
+            const bEl = document.getElementById('ch-render-bottom');
+            bEl.style.width = `${thickness}px`; bEl.style.height = `${size*4}px`;
+            bEl.style.left = `-${thickness/2}px`; bEl.style.top = `${gap + (dot ? thickness/2 : 0)}px`;
+            bEl.style.color = color; bEl.style.boxShadow = shadow;
+
+            const lEl = document.getElementById('ch-render-left');
+            lEl.style.height = `${thickness}px`; lEl.style.width = `${size*4}px`;
+            lEl.style.top = `-${thickness/2}px`; lEl.style.right = `${gap + (dot ? thickness/2 : 0)}px`;
+            lEl.style.color = color; lEl.style.boxShadow = shadow;
+
+            const rEl = document.getElementById('ch-render-right');
+            rEl.style.height = `${thickness}px`; rEl.style.width = `${size*4}px`;
+            rEl.style.top = `-${thickness/2}px`; rEl.style.left = `${gap + (dot ? thickness/2 : 0)}px`;
+            rEl.style.color = color; rEl.style.boxShadow = shadow;
+
+            // Generate Code
+            let r=255, g=0, b=0;
+            if(color.length === 7) {
+                r = parseInt(color.slice(1,3), 16);
+                g = parseInt(color.slice(3,5), 16);
+                b = parseInt(color.slice(5,7), 16);
+            }
+            const code = `cl_crosshairsize ${size}; cl_crosshairthickness ${thickness}; cl_crosshairgap ${gap}; cl_crosshair_drawoutline ${outline}; cl_crosshairdot ${dot ? 1 : 0}; cl_crosshairalpha ${alpha}; cl_crosshaircolor_b ${b}; cl_crosshaircolor_g ${g}; cl_crosshaircolor_r ${r};`;
+            document.getElementById('ch-code').innerText = code;
+        }
+
+        function renderColors() {
+            let html = colors.map(c => `
+                <button onclick="chSettings.color='${c}'; updateCrosshairUI(); renderColors();" 
+                    class="w-10 h-10 rounded-xl border-2 transition-all ${chSettings.color === c ? 'border-orange-500 scale-110 shadow-lg shadow-orange-500/20' : 'border-transparent hover:scale-105 hover:border-white/20'}"
+                    style="background-color: ${c}" title="${c}"></button>
+            `).join('');
+            
+            html += `
+                <div class="relative w-10 h-10 rounded-xl overflow-hidden border-2 border-slate-700 hover:border-orange-500 transition-colors shadow-inner flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900">
+                    <input type="color" onchange="chSettings.color=this.value; updateCrosshairUI(); renderColors();" value="${chSettings.color}" class="absolute -inset-2 w-16 h-16 cursor-pointer opacity-0" title="Özel Renk">
+                    <div class="w-4 h-4 rounded-full" style="background-color: ${chSettings.color}"></div>
+                </div>`;
+            document.getElementById('color-palette').innerHTML = html;
+        }
+
+        // PRO DATABASE
+        function renderProDatabase(filterText = '') {
+            const container = document.getElementById('pro-cards-container');
+            const filtered = proPlayers.filter(p => p.name.toLowerCase().includes(filterText) || p.team.toLowerCase().includes(filterText));
+            
+            container.innerHTML = filtered.map((player, idx) => `
+                <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-white/5 rounded-3xl p-1 overflow-hidden hover:border-orange-500/50 transition-all group shadow-xl">
+                    <div class="bg-slate-950/50 rounded-[23px] p-6 h-full flex flex-col relative">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[80px] rounded-full group-hover:bg-orange-500/10 transition-colors"></div>
+                        <div class="flex items-center gap-4 mb-8 relative z-10">
+                            <div class="w-16 h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl flex items-center justify-center text-orange-500 group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg border border-white/5">
+                                <i data-lucide="user" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-black text-2xl tracking-tight text-white">${player.name}</h4>
+                                <div class="flex gap-2 items-center mt-1">
+                                    <span class="text-orange-400 font-bold text-sm bg-orange-500/10 px-2 py-0.5 rounded">${player.team}</span>
+                                    <span class="text-slate-500 text-xs font-semibold uppercase">${player.role}</span>
+                                </div>
+                            </div>
                         </div>
-                      </div>
-                      
-                      <button 
-                        onClick={() => copyToClipboard(player.viewmodel, player.name + 'vm')}
-                        className="w-full bg-slate-800/50 hover:bg-orange-500 border border-white/5 hover:border-orange-500 p-3.5 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white group/btn"
-                      >
-                        {copySuccess === player.name + 'vm' ? <Check size={18} /> : <Eye size={18} className="group-hover/btn:scale-110 transition-transform" />} 
-                        Viewmodel Kopyala
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* VIEWMODEL TAB */}
-        {activeTab === 'viewmodel' && (
-          <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in zoom-in-95 duration-500">
-            <div className="text-center space-y-4 max-w-3xl mx-auto pt-8">
-              <div className="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                <Monitor size={40} />
-              </div>
-              <h2 className="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Dinamik Viewmodel</h2>
-              <p className="text-slate-400 text-lg">Gerçek zamanlı render motorumuzla silahınızın ekrandaki pozisyonunu ayarlayın. 1. şahıs bakış açısıyla anında önizleyin.</p>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 bg-slate-900/30 p-4 md:p-8 rounded-[40px] border border-white/5 backdrop-blur-sm">
-              {/* Viewmodel Editor */}
-              <div className="xl:col-span-5 bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col justify-center">
-                <h3 className="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight">
-                  <Settings className="text-orange-500" size={28} /> Kamera Ayarları
-                </h3>
-                
-                <div className="space-y-8">
-                  {[
-                    { label: 'Görüş Açısı (FOV)', key: 'fov', min: 54, max: 68, step: 1, desc: 'Silahın kameraya olan uzaklığı' },
-                    { label: 'X Ekseni (Sağ/Sol)', key: 'x', min: -2.5, max: 2.5, step: 0.1, desc: 'Silahın yatay pozisyonu' },
-                    { label: 'Y Ekseni (İleri/Geri)', key: 'y', min: -2.0, max: 2.0, step: 0.1, desc: 'Silahın derinlik pozisyonu' },
-                    { label: 'Z Ekseni (Yukarı/Aşağı)', key: 'z', min: -2.0, max: 2.0, step: 0.1, desc: 'Silahın dikey pozisyonu' },
-                  ].map((slider) => (
-                    <div key={slider.key} className="space-y-3">
-                      <div className="flex justify-between items-end">
-                        <div>
-                          <label className="text-sm font-bold text-slate-200 block">{slider.label}</label>
-                          <span className="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">{slider.desc}</span>
+                        <div class="space-y-5 flex-1 relative z-10">
+                            <div class="bg-slate-900/80 p-4 rounded-2xl border border-white/5">
+                                <span class="text-xs uppercase font-bold text-slate-500 tracking-widest block mb-2">Crosshair Paylaşım Kodu</span>
+                                <div class="flex items-center gap-2">
+                                    <code class="bg-black/50 p-2.5 rounded-lg flex-1 text-xs truncate text-slate-300 font-mono select-all">${player.crosshair}</code>
+                                    <button onclick="copyCode(null, this, '${player.crosshair}')" class="p-2.5 bg-orange-500/10 hover:bg-orange-500 text-orange-500 hover:text-white rounded-lg transition-colors">
+                                        <i data-lucide="copy" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button onclick="copyCode(null, this, '${player.viewmodel}')" class="w-full bg-slate-800/50 hover:bg-orange-500 border border-white/5 hover:border-orange-500 p-3.5 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white group/btn">
+                                <i data-lucide="eye" class="w-4 h-4 group-hover/btn:scale-110 transition-transform"></i> Viewmodel Kopyala
+                            </button>
                         </div>
-                        <span className="text-xl font-black text-orange-400 font-mono w-12 text-right">{vmSettings[slider.key]}</span>
-                      </div>
-                      <div className="relative">
-                        <input 
-                          type="range" min={slider.min} max={slider.max} step={slider.step} 
-                          value={vmSettings[slider.key]} 
-                          onChange={(e) => setVmSettings({...vmSettings, [slider.key]: parseFloat(e.target.value)})} 
-                          className="w-full h-3 bg-slate-950 rounded-full appearance-none cursor-pointer border border-white/5 accent-orange-500 shadow-inner" 
-                        />
-                      </div>
                     </div>
-                  ))}
                 </div>
-              </div>
+            `).join('');
+            lucide.createIcons();
+        }
 
-              {/* Viewmodel Preview & Code */}
-              <div className="xl:col-span-7 flex flex-col space-y-6">
-                
-                {/* 3D FPS Preview Area */}
-                <div className="relative w-full h-[450px] bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl" style={{ perspective: '800px' }}>
-                  {/* Map Background */}
-                  <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200)' }}></div>
-                  
-                  {/* Dynamic Vignette & Lighting */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
-                  
-                  {/* Crosshair Mock */}
-                  <div className="absolute top-1/2 left-1/2 w-2 h-2 bg-green-400 rounded-full -translate-x-1/2 -translate-y-1/2 shadow-[0_0_8px_#4ade80] z-20"></div> 
-                  
-                  {/* 1st Person Weapon SVG Container */}
-                  <div 
-                    className="absolute bottom-0 z-10 transition-transform duration-100 ease-out will-change-transform"
-                    style={{
-                      right: '10%', // Base offset from right edge
-                      transform: `
-                        translateX(${vmSettings.x * 35}px) 
-                        translateY(${-vmSettings.z * 35}px) 
-                        translateZ(${vmSettings.y * 30}px)
-                        scale(${(vmSettings.fov / 68)})
-                        rotateY(-12deg) rotateX(5deg) rotateZ(-2deg)
-                      `,
-                      transformOrigin: 'bottom right'
-                    }}
-                  >
-                    {/* Realistic 1st Person Rifle Representation (AK/M4 Hybrid styling) */}
-                    <svg width="450" height="350" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_25px_35px_rgba(0,0,0,0.8)]">
-                      <defs>
-                        <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#374151" />
-                          <stop offset="1" stopColor="#111827" />
-                        </linearGradient>
-                        <linearGradient id="metalLight" x1="0" y1="0" x2="300" y2="200" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#4b5563" />
-                          <stop offset="1" stopColor="#1f2937" />
-                        </linearGradient>
-                        <linearGradient id="accent" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#1f2937" />
-                          <stop offset="1" stopColor="#030712" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Stock / Buffer (Closest to camera, blurred/large) */}
-                      <path d="M 380 400 L 500 400 L 500 280 L 420 220 Z" fill="url(#accent)" />
-                      
-                      {/* Main Receiver Body */}
-                      <path d="M 280 280 L 450 200 L 400 120 L 220 180 Z" fill="url(#metalDark)" stroke="#000" strokeWidth="1" />
-                      
-                      {/* Upper Receiver / Picatinny Rail area */}
-                      <path d="M 220 180 L 400 120 L 380 100 L 200 160 Z" fill="#1f2937" />
-                      <path d="M 205 158 L 385 105 L 380 95 L 200 148 Z" fill="#111827" /> {/* Rail detail */}
-
-                      {/* Magazine (Extending downwards) */}
-                      <path d="M 260 250 L 320 220 L 290 350 L 230 370 Z" fill="url(#accent)" />
-                      <path d="M 265 255 L 285 245 L 265 345 L 245 355 Z" fill="#111827" /> {/* Mag ridge */}
-
-                      {/* Handguard / Barrel Shroud (Extending towards center) */}
-                      <path d="M 200 160 L 380 100 L 160 50 L 80 110 Z" fill="url(#metalLight)" />
-                      
-                      {/* Handguard Vents */}
-                      <path d="M 180 140 L 250 110 L 240 100 L 170 130 Z" fill="#111827" opacity="0.6" />
-                      <path d="M 150 115 L 220 85 L 210 75 L 140 105 Z" fill="#111827" opacity="0.6" />
-
-                      {/* Barrel (Pointing to crosshair) */}
-                      <path d="M 80 110 L 160 50 L 60 20 L 20 70 Z" fill="url(#metalDark)" />
-                      <path d="M 20 70 L 60 20 L 30 10 L 0 50 Z" fill="#111827" /> {/* Flash Hider */}
-
-                      {/* Iron Sight / Optic Base */}
-                      <path d="M 280 150 L 310 140 L 300 90 L 270 100 Z" fill="#030712" />
-                      
-                      {/* Left Hand/Glove gripping the handguard */}
-                      <path d="M 60 250 C 80 200, 150 150, 180 140 C 160 170, 100 230, 80 280 Z" fill="#1c1917" className="drop-shadow-lg" />
-                      <path d="M 150 150 C 170 130, 210 100, 230 100 C 210 120, 180 160, 170 170 Z" fill="#292524" /> {/* Thumb */}
-                    </svg>
-                  </div>
-                </div>
-                
-                {/* Generated Code Box */}
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl relative overflow-hidden group">
-                  <div className="absolute -right-10 -top-10 w-40 h-40 bg-orange-500/20 blur-3xl rounded-full"></div>
-                  <h3 className="text-lg font-bold mb-3 flex items-center gap-2 text-white">
-                     <Settings size={20} className="text-orange-500" /> Yapılandırma Kodu
-                  </h3>
-                  <div className="bg-slate-950 p-4 rounded-2xl text-sm font-mono text-orange-400 break-all leading-relaxed relative border border-white/5">
-                    viewmodel_fov {vmSettings.fov}; viewmodel_offset_x {vmSettings.x}; viewmodel_offset_y {vmSettings.y}; viewmodel_offset_z {vmSettings.z}; viewmodel_presetpos 0;
-                    <button 
-                      onClick={() => copyToClipboard(`viewmodel_fov ${vmSettings.fov}; viewmodel_offset_x ${vmSettings.x}; viewmodel_offset_y ${vmSettings.y}; viewmodel_offset_z ${vmSettings.z}; viewmodel_presetpos 0;`, 'dynamic-vm')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-slate-800 hover:bg-orange-500 text-white rounded-lg transition-all flex items-center gap-2 font-bold text-xs uppercase tracking-wider"
-                    >
-                      {copySuccess === 'dynamic-vm' ? <Check size={16} /> : <Copy size={16} />} 
-                      {copySuccess === 'dynamic-vm' ? 'Kopyalandı' : 'Kopyala'}
+        // PERFORMANCE
+        function renderPerfCommands() {
+            document.getElementById('perf-cmds-container').innerHTML = perfCmds.map((item, idx) => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-950/50 p-4 rounded-xl border border-white/5 hover:border-orange-500/30 transition-colors">
+                    <div>
+                        <code class="text-orange-400 font-bold font-mono text-sm">${item.cmd}</code>
+                        <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
+                    </div>
+                    <button onclick="copyCode(null, this, '${item.cmd}')" class="p-2.5 bg-slate-800 hover:bg-orange-500 text-white rounded-lg transition-colors flex items-center justify-center sm:w-auto w-full">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
                     </button>
-                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        )}
+            `).join('');
+        }
 
-        {/* PERFORMANCE TAB */}
-        {activeTab === 'performance' && (
-          <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in zoom-in-95 duration-500">
-            <div className="text-center space-y-4 max-w-3xl mx-auto pt-8">
-              <div className="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                <Gauge size={40} />
-              </div>
-              <h2 className="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Maksimum FPS & Performans</h2>
-              <p className="text-slate-400 text-lg">CS2 motorundan en yüksek verimi almak için kanıtlanmış başlatma seçenekleri, konsol komutları ve oyun içi ayarlar.</p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
-              {/* Başlatma Seçenekleri */}
-              <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
-                <h3 className="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                  <Terminal className="text-orange-500" size={28} /> Başlatma Seçenekleri
-                </h3>
-                <p className="text-slate-400 mb-6 text-sm relative z-10">Steam'de CS2'ye sağ tıklayıp Özellikler {'>'} Genel sekmesindeki "Başlatma Seçenekleri" kısmına yapıştırın.</p>
-                
-                <div className="bg-black/50 p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed relative border border-white/5 group-hover:border-orange-500/30 transition-colors z-10">
-                  -novid -high +fps_max 0 -nojoy -vulkan
-                  <button 
-                    onClick={() => copyToClipboard('-novid -high +fps_max 0 -nojoy -vulkan', 'launch-opts')}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-slate-800 hover:bg-orange-500 text-white rounded-xl shadow-lg transition-all flex items-center gap-2 font-bold"
-                  >
-                    {copySuccess === 'launch-opts' ? <Check size={18} /> : <Copy size={18} />}
-                  </button>
-                </div>
-                
-                <ul className="mt-6 space-y-3 text-sm text-slate-300 relative z-10">
-                  <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">-novid:</span> Başlangıçtaki introyu atlar.</li>
-                  <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">-high:</span> Oyuna yüksek CPU önceliği verir.</li>
-                  <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">+fps_max 0:</span> Menü ve oyun içi FPS limitini kaldırır.</li>
-                  <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">-nojoy:</span> Joystick desteğini kapatarak RAM tasarrufu sağlar.</li>
-                  <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">-vulkan:</span> (İsteğe bağlı) Vulkan API kullanır, bazı sistemlerde akıcılığı artırır.</li>
-                </ul>
-              </div>
-
-              {/* Önemli Konsol Komutları */}
-              <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
-                <h3 className="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                  <Cpu className="text-orange-500" size={28} /> Ağ & Optimizasyon Komutları
-                </h3>
-                <p className="text-slate-400 mb-6 text-sm relative z-10">Oyun içi konsolu (~) açıp tek tek veya topluca yapıştırabilirsiniz.</p>
-                
-                <div className="space-y-4 relative z-10">
-                  {[
-                    { cmd: 'rate 786432', desc: 'Maksimum ağ bant genişliği ayarı.' },
-                    { cmd: 'cq_netgraph 1', desc: 'CS2\'nin yeni bağlantı/FPS grafik göstergesi.' },
-                    { cmd: 'r_fullscreen_gamma 2.2', desc: 'Parlaklık/Gamma ayarı (Düşük değer = Daha parlak).' },
-                    { cmd: 'cl_updaterate 128', desc: 'Tickrate güncellemelerini zorlar (Sub-tick için tavsiye edilir).' }
-                  ].map((item, idx) => (
-                    <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-950/50 p-4 rounded-xl border border-white/5 hover:border-orange-500/30 transition-colors">
-                      <div>
-                        <code className="text-orange-400 font-bold font-mono text-sm">{item.cmd}</code>
-                        <p className="text-xs text-slate-500 mt-1">{item.desc}</p>
-                      </div>
-                      <button 
-                        onClick={() => copyToClipboard(item.cmd, `cmd-${idx}`)}
-                        className="p-2.5 bg-slate-800 hover:bg-orange-500 text-white rounded-lg transition-colors flex items-center justify-center sm:w-auto w-full"
-                      >
-                        {copySuccess === `cmd-${idx}` ? <Check size={16} /> : <Copy size={16} />}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Video Ayarları Önerileri */}
-              <div className="lg:col-span-2 bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-32 bg-orange-500/5 blur-[80px] rounded-full"></div>
-                <h3 className="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight text-white relative z-10 justify-center">
-                  <Monitor className="text-orange-500" size={28} /> Rekabetçi Video Ayarları
-                </h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-                  <div className="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                    <h4 className="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Çözünürlük & Ekran</h4>
-                    <ul className="space-y-2 text-sm text-slate-300 font-medium">
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Görüntü Modu</span> <span className="text-white">Tam Ekran</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Çözünürlük</span> <span className="text-white">4:3 (Stretched)*</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Yenileme Hızı</span> <span className="text-white">Maksimum (Hz)</span></li>
-                    </ul>
-                    <p className="text-[10px] text-slate-500 mt-3">*Pro oyuncuların %80'i rakip modellerini genişletmek için 4:3 (1280x960 veya 1024x768) kullanır.</p>
-                  </div>
-                  
-                  <div className="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                    <h4 className="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (1)</h4>
-                    <ul className="space-y-2 text-sm text-slate-300 font-medium">
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Oyuncu Kontrastı</span> <span className="text-green-400">Açık</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Dikey Eşitleme (VSync)</span> <span className="text-red-400">Kapalı</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>MSAA</span> <span className="text-white">4x veya 8x</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Gölge Kalitesi</span> <span className="text-orange-400">Yüksek*</span></li>
-                    </ul>
-                    <p className="text-[10px] text-slate-500 mt-3">*CS2'de oyuncu gölgeleri eskiye göre çok daha avantaj sağlar. Yüksekte tutulmalı.</p>
-                  </div>
-
-                  <div className="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                    <h4 className="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (2)</h4>
-                    <ul className="space-y-2 text-sm text-slate-300 font-medium">
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Model / Doku Detayı</span> <span className="text-white">Düşük</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Shader Detayı</span> <span className="text-white">Düşük</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Parçacık Detayı</span> <span className="text-white">Düşük</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>Ortam Kapatma (AO)</span> <span className="text-white">Orta / Kapalı</span></li>
-                    </ul>
-                  </div>
-
-                  <div className="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                    <h4 className="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Yeni Teknolojiler</h4>
-                    <ul className="space-y-2 text-sm text-slate-300 font-medium">
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>NVIDIA Reflex</span> <span className="text-green-400">Açık + Takviye</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>FSR</span> <span className="text-red-400">Kapalı (En Yüksek Kalite)</span></li>
-                      <li className="flex justify-between border-b border-white/5 pb-2"><span>HDR</span> <span className="text-white">Performans</span></li>
-                    </ul>
-                    <p className="text-[10px] text-slate-500 mt-3">Reflex gecikmeyi azaltır. FSR (FidelityFX) açmak FPS artırır ancak görüntüyü çok bulanıklaştırır.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* EQUIPMENT & ZOWIE TAB */}
-        {activeTab === 'equipment' && (
-          <div className="max-w-7xl mx-auto space-y-10 animate-in fade-in zoom-in-95 duration-500">
-            <div className="text-center space-y-4 max-w-3xl mx-auto pt-8">
-              <div className="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                <Sliders size={40} />
-              </div>
-              <h2 className="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Pro Ekipman & Zowie Ayarları</h2>
-              <p className="text-slate-400 text-lg">Yıldız oyuncuların kullandığı fare hassasiyetleri, oyun içi görüntü ayarları ve Zowie monitör profilleri.</p>
-            </div>
-
-            <div className="flex flex-col xl:flex-row gap-8 mt-12">
-              {/* Player Selector Sidebar */}
-              <div className="xl:w-1/4 space-y-4">
-                <h3 className="text-lg font-bold text-slate-300 uppercase tracking-widest pl-2 mb-4">Oyuncu Seç</h3>
-                {detailedProSettings.map((pro) => (
-                  <button
-                    key={pro.id}
-                    onClick={() => setSelectedProId(pro.id)}
-                    className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 group ${
-                      selectedProId === pro.id 
-                        ? 'bg-gradient-to-r from-orange-500/20 to-transparent border-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.15)]' 
-                        : 'bg-slate-900/40 border-white/5 text-slate-400 hover:bg-slate-900 hover:border-white/20'
-                    }`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${selectedProId === pro.id ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-500 group-hover:bg-slate-700 group-hover:text-slate-300'}`}>
-                      <User size={24} />
+        // EQUIPMENT
+        function renderEquipmentSidebar() {
+            document.getElementById('eq-sidebar').innerHTML = `
+                <h3 class="text-lg font-bold text-slate-300 uppercase tracking-widest pl-2 mb-4">Oyuncu Seç</h3>
+            ` + detailedProSettings.map(pro => `
+                <button onclick="selectedProId='${pro.id}'; renderEquipmentSidebar(); renderEquipmentDetails();" 
+                    class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 group ${selectedProId === pro.id ? 'bg-gradient-to-r from-orange-500/20 to-transparent border-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.15)]' : 'bg-slate-900/40 border-white/5 text-slate-400 hover:bg-slate-900 hover:border-white/20'}">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${selectedProId === pro.id ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-500 group-hover:bg-slate-700 group-hover:text-slate-300'}">
+                        <i data-lucide="user" class="w-6 h-6"></i>
                     </div>
                     <div>
-                      <h4 className="font-black text-xl tracking-tight">{pro.name}</h4>
-                      <span className="text-xs font-bold uppercase tracking-wider opacity-70">{pro.team} • {pro.role}</span>
+                        <h4 class="font-black text-xl tracking-tight">${pro.name}</h4>
+                        <span class="text-xs font-bold uppercase tracking-wider opacity-70">${pro.team} • ${pro.role}</span>
                     </div>
-                  </button>
-                ))}
-              </div>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
 
-              {/* Detailed Settings Area */}
-              <div className="xl:w-3/4">
-                {detailedProSettings.filter(p => p.id === selectedProId).map((pro) => (
-                  <div key={pro.id} className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-8 duration-500">
-                    
-                    {/* Mouse Settings Card */}
-                    <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[50px] rounded-full"></div>
-                      <h3 className="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                        <Mouse className="text-orange-500" size={28} /> Fare Ayarları
-                      </h3>
-                      <div className="grid grid-cols-2 gap-4 relative z-10">
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
-                          <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">DPI</span>
-                          <span className="text-2xl font-black text-white">{pro.mouse.dpi}</span>
-                        </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
-                          <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Sensitivity</span>
-                          <span className="text-2xl font-black text-orange-400">{pro.mouse.sens.toFixed(2)}</span>
-                        </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
-                          <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">eDPI</span>
-                          <span className="text-xl font-bold text-white">{pro.mouse.edpi}</span>
-                        </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
-                          <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Polling Rate (Hz)</span>
-                          <span className="text-xl font-bold text-white">{pro.mouse.hz} Hz</span>
-                        </div>
-                        <div className="col-span-2 bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
-                          <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Zoom Sensitivity</span>
-                          <span className="text-lg font-bold text-white">{pro.mouse.zoom.toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>
+        function renderEquipmentDetails() {
+            const pro = detailedProSettings.find(p => p.id === selectedProId);
+            if(!pro) return;
 
-                    {/* Video Settings Card */}
-                    <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[50px] rounded-full"></div>
-                      <h3 className="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                        <Monitor className="text-orange-500" size={28} /> Oyun İçi Video
-                      </h3>
-                      <div className="space-y-4 relative z-10">
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
-                          <span className="text-sm text-slate-400 font-bold">Çözünürlük</span>
-                          <span className="text-lg font-black text-white">{pro.video.res}</span>
+            document.getElementById('eq-details').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-8 duration-500">
+                    <!-- Mouse -->
+                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[50px] rounded-full"></div>
+                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
+                            <i data-lucide="mouse" class="text-orange-500 w-7 h-7"></i> Fare Ayarları
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4 relative z-10">
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">DPI</span>
+                                <span class="text-2xl font-black text-white">${pro.mouse.dpi}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Sensitivity</span>
+                                <span class="text-2xl font-black text-orange-400">${pro.mouse.sens.toFixed(2)}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">eDPI</span>
+                                <span class="text-xl font-bold text-white">${pro.mouse.edpi}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Polling Rate (Hz)</span>
+                                <span class="text-xl font-bold text-white">${pro.mouse.hz} Hz</span>
+                            </div>
+                            <div class="col-span-2 bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Zoom Sensitivity</span>
+                                <span class="text-lg font-bold text-white">${pro.mouse.zoom.toFixed(2)}</span>
+                            </div>
                         </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
-                          <span className="text-sm text-slate-400 font-bold">Görüntü Oranı</span>
-                          <span className="text-lg font-black text-orange-400">{pro.video.ratio}</span>
-                        </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
-                          <span className="text-sm text-slate-400 font-bold">Ölçeklendirme</span>
-                          <span className="text-lg font-black text-white">{pro.video.scaling}</span>
-                        </div>
-                        <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
-                          <span className="text-sm text-slate-400 font-bold">Monitör Hz</span>
-                          <span className="text-lg font-black text-white">{pro.video.hz} Hz</span>
-                        </div>
-                      </div>
                     </div>
 
-                    {/* Zowie Monitor Settings Card (Spans full width on desktop) */}
-                    <div className="md:col-span-2 bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-40 bg-orange-500/10 blur-[80px] rounded-full pointer-events-none"></div>
-                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 relative z-10 border-b border-white/5 pb-6">
-                         <h3 className="text-2xl font-black flex items-center gap-3 tracking-tight text-white">
-                           <Sliders className="text-orange-500" size={28} /> Zowie Monitör Ayarları
-                         </h3>
-                         <div className="bg-orange-500/10 border border-orange-500/20 px-4 py-2 rounded-xl font-mono text-sm font-bold text-orange-400">
-                            {pro.zowie.model}
-                         </div>
-                       </div>
-                       
-                       <div className="grid grid-cols-2 md:grid-cols-4 gap-6 relative z-10">
-                          <div className="space-y-1">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Picture Mode</span>
-                            <span className="text-lg font-bold text-white bg-slate-800/50 px-3 py-1.5 rounded-lg border border-white/5 block w-max">{pro.zowie.mode}</span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Black eQualizer</span>
-                            <span className="text-xl font-black text-orange-400">{pro.zowie.blackEq}</span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Color Vibrance</span>
-                            <span className="text-xl font-black text-white">{pro.zowie.colorVib}</span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">DyAc / DyAc+</span>
-                            <span className="text-lg font-bold text-green-400">{pro.zowie.dyac}</span>
-                          </div>
-                          
-                          <div className="col-span-2 md:col-span-4 mt-2">
-                             <div className="flex items-center gap-6 bg-slate-950/50 p-5 rounded-2xl border border-white/5">
-                               <div className="flex-1 text-center border-r border-white/5">
-                                  <span className="text-xs text-slate-500 font-bold block mb-1">Parlaklık (Brightness)</span>
-                                  <span className="text-lg font-bold text-white">{pro.zowie.brightness}</span>
-                               </div>
-                               <div className="flex-1 text-center border-r border-white/5">
-                                  <span className="text-xs text-slate-500 font-bold block mb-1">Kontrast (Contrast)</span>
-                                  <span className="text-lg font-bold text-white">{pro.zowie.contrast}</span>
-                               </div>
-                               <div className="flex-1 text-center">
-                                  <span className="text-xs text-slate-500 font-bold block mb-1">Keskinlik (Sharpness)</span>
-                                  <span className="text-lg font-bold text-white">{pro.zowie.sharpness}</span>
-                               </div>
-                             </div>
-                             <p className="text-xs text-slate-500 text-center mt-4 italic">*Bu ayarlar Zowie XL serisi (XL2546K, XL2566K, XL2586X vb.) espor monitörleri için optimize edilmiştir.</p>
-                          </div>
-                       </div>
+                    <!-- Video -->
+                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-[50px] rounded-full"></div>
+                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
+                            <i data-lucide="monitor" class="text-orange-500 w-7 h-7"></i> Oyun İçi Video
+                        </h3>
+                        <div class="space-y-4 relative z-10">
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
+                                <span class="text-sm text-slate-400 font-bold">Çözünürlük</span>
+                                <span class="text-lg font-black text-white">${pro.video.res}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
+                                <span class="text-sm text-slate-400 font-bold">Görüntü Oranı</span>
+                                <span class="text-lg font-black text-orange-400">${pro.video.ratio}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
+                                <span class="text-sm text-slate-400 font-bold">Ölçeklendirme</span>
+                                <span class="text-lg font-black text-white">${pro.video.scaling}</span>
+                            </div>
+                            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex justify-between items-center">
+                                <span class="text-sm text-slate-400 font-bold">Monitör Hz</span>
+                                <span class="text-lg font-black text-white">${pro.video.hz} Hz</span>
+                            </div>
+                        </div>
                     </div>
 
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </main>
+                    <!-- Zowie -->
+                    <div class="md:col-span-2 bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-40 bg-orange-500/10 blur-[80px] rounded-full pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 relative z-10 border-b border-white/5 pb-6">
+                            <h3 class="text-2xl font-black flex items-center gap-3 tracking-tight text-white">
+                                <i data-lucide="sliders" class="text-orange-500 w-7 h-7"></i> Zowie Monitör Ayarları
+                            </h3>
+                            <div class="bg-orange-500/10 border border-orange-500/20 px-4 py-2 rounded-xl font-mono text-sm font-bold text-orange-400">
+                                ${pro.zowie.model}
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 relative z-10">
+                            <div class="space-y-1">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Picture Mode</span>
+                                <span class="text-lg font-bold text-white bg-slate-800/50 px-3 py-1.5 rounded-lg border border-white/5 block w-max">${pro.zowie.mode}</span>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Black eQualizer</span>
+                                <span class="text-xl font-black text-orange-400">${pro.zowie.blackEq}</span>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">Color Vibrance</span>
+                                <span class="text-xl font-black text-white">${pro.zowie.colorVib}</span>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block">DyAc / DyAc+</span>
+                                <span class="text-lg font-bold text-green-400">${pro.zowie.dyac}</span>
+                            </div>
+                            
+                            <div class="col-span-2 md:col-span-4 mt-2">
+                                <div class="flex items-center gap-6 bg-slate-950/50 p-5 rounded-2xl border border-white/5">
+                                    <div class="flex-1 text-center border-r border-white/5">
+                                        <span class="text-xs text-slate-500 font-bold block mb-1">Parlaklık</span>
+                                        <span class="text-lg font-bold text-white">${pro.zowie.brightness}</span>
+                                    </div>
+                                    <div class="flex-1 text-center border-r border-white/5">
+                                        <span class="text-xs text-slate-500 font-bold block mb-1">Kontrast</span>
+                                        <span class="text-lg font-bold text-white">${pro.zowie.contrast}</span>
+                                    </div>
+                                    <div class="flex-1 text-center">
+                                        <span class="text-xs text-slate-500 font-bold block mb-1">Keskinlik</span>
+                                        <span class="text-lg font-bold text-white">${pro.zowie.sharpness}</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 text-center mt-4 italic">*Bu ayarlar Zowie XL serisi espor monitörleri için optimize edilmiştir.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
 
-      {/* Footer */}
-      <footer className="border-t border-white/5 py-12 mt-20 relative z-10 bg-slate-950/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-3 opacity-60">
-             <div className="bg-slate-800 p-2 rounded-lg"><Zap size={18} className="text-orange-500" /></div>
-             <span className="font-black italic text-lg tracking-tight">CS2<span className="text-orange-500">PRO</span>LAB</span>
-          </div>
-          <p className="text-slate-500 text-sm font-medium">© 2024 CS2 PRO LAB. Tüm profesyonel konfigürasyonlar için elit merkez.</p>
-          <div className="flex gap-6 text-slate-400 text-sm font-bold uppercase tracking-wider">
-            <a href="#" className="hover:text-orange-500 transition-colors">Steam Topluluğu</a>
-            <a href="#" className="hover:text-orange-500 transition-colors">Discord</a>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-};
-
-export default App;
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
