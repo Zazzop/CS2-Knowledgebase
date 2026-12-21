@@ -5,100 +5,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="CS2 viewmodel ve nişangah oluşturucu, profesyonel oyuncu ayarları ve performans önerileri.">
     <title>CS2 PRO LAB</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-    <style>
-        /* Özel animasyonlar ve stiller */
-        .perspective-1000 { perspective: 1000px; }
-        .perspective-800 { perspective: 800px; }
-        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
-        .zoom-in-95 { animation: zoomIn 0.5s ease-out forwards; }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes zoomIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        
-        /* Slider özel görünüm */
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #f97316;
-            cursor: pointer;
-            margin-top: -4px;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 8px;
-            cursor: pointer;
-            background: #1e293b;
-            border-radius: 4px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        input[type=range]::-moz-range-thumb {
-            height: 16px;
-            width: 16px;
-            border: 0;
-            border-radius: 50%;
-            background: #f97316;
-            cursor: pointer;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; }
-        }
-    </style>
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23f97316'/%3E%3Cpath d='M13 4 6 13h5l-1 7 8-10h-6z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden">
+<body class="min-h-screen bg-slate-950 text-slate-100 relative overflow-x-hidden">
 
-    <!-- Background Grid & Glow Effect -->
-    <div class="fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none z-0"></div>
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full h-96 bg-orange-500/10 blur-[120px] pointer-events-none rounded-full z-0"></div>
+    <a href="#icerik" class="skip">İçeriğe geç</a>
+    <!-- İkonlar burada tanımlı, sayfada <use> ile çizilir. -->
+    <svg width="0" height="0" class="sprite" aria-hidden="true">
+        <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h11M20 18h1"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol>
+        <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></symbol>
+        <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+        <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-5-6-5M12 19h8"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></symbol>
+    </svg>
+    <div class="backdrop" aria-hidden="true"></div>
 
     <!-- Navigation -->
     <nav class="border-b border-white/5 bg-slate-950/60 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-0 md:h-20 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-4">
                 <div class="bg-gradient-to-br from-orange-400 to-orange-600 p-2.5 rounded-xl shadow-lg shadow-orange-500/20">
-                    <i data-lucide="zap" class="text-white fill-current w-6 h-6"></i>
+                    <svg class="icon text-white fill-current w-6 h-6" aria-hidden="true"><use href="#i-zap"/></svg>
                 </div>
                 <h1 class="text-3xl font-black tracking-tighter italic drop-shadow-md">CS2<span class="text-orange-500">PRO</span>LAB</h1>
             </div>
-            <div class="flex overflow-x-auto bg-slate-900/50 p-1.5 rounded-xl border border-white/5" id="nav-tabs" role="tablist">
-                <button data-tab="viewmodel" role="tab" aria-controls="tab-viewmodel" class="tab-btn">Viewmodel</button>
-                <button data-tab="crosshair" role="tab" aria-controls="tab-crosshair" class="tab-btn">Crosshair</button>
-                <button data-tab="pro" role="tab" aria-controls="tab-pro" class="tab-btn">Pro Database</button>
-                <button data-tab="performance" role="tab" aria-controls="tab-performance" class="tab-btn">Performans</button>
-                <button data-tab="equipment" role="tab" aria-controls="tab-equipment" class="tab-btn">Ekipman</button>
+            <div class="flex overflow-x-auto bg-slate-900/50 p-1.5 rounded-xl border border-white/5" id="nav-tabs" role="tablist" aria-label="Bölümler">
+                <button id="btn-viewmodel" data-tab="viewmodel" role="tab" aria-controls="tab-viewmodel" class="tab-btn">Viewmodel</button>
+                <button id="btn-crosshair" data-tab="crosshair" role="tab" aria-controls="tab-crosshair" class="tab-btn">Crosshair</button>
+                <button id="btn-pro" data-tab="pro" role="tab" aria-controls="tab-pro" class="tab-btn">Pro Database</button>
+                <button id="btn-performance" data-tab="performance" role="tab" aria-controls="tab-performance" class="tab-btn">Performans</button>
+                <button id="btn-equipment" data-tab="equipment" role="tab" aria-controls="tab-equipment" class="tab-btn">Ekipman</button>
             </div>
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+    <main id="icerik" class="max-w-7xl mx-auto px-4 md:px-6 py-12 relative z-10">
 
         <!-- ================= VIEWMODEL TAB ================= -->
-        <section id="tab-viewmodel" role="tabpanel" class="tab-content block">
+        <section id="tab-viewmodel" role="tabpanel" aria-labelledby="btn-viewmodel" class="tab-content block">
             <div class="max-w-7xl mx-auto space-y-12 fade-in zoom-in-95">
                 <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
                     <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                        <i data-lucide="monitor" class="w-10 h-10"></i>
+                        <svg class="icon w-10 h-10" aria-hidden="true"><use href="#i-monitor"/></svg>
                     </div>
-                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Dinamik Viewmodel</h2>
+                    <h2 class="hero-title">Dinamik Viewmodel</h2>
                     <p class="text-slate-400 text-lg">Gerçek zamanlı render motorumuzla silahınızın ekrandaki pozisyonunu ayarlayın. 1. şahıs bakış açısıyla anında önizleyin.</p>
                 </div>
     
-                <div class="grid grid-cols-1 xl:grid-cols-12 gap-10 bg-slate-900/30 p-4 md:p-8 rounded-[40px] border border-white/5 backdrop-blur-sm">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-10 bg-slate-900/30 p-4 md:p-8 rounded-3xl border border-white/5">
                     <!-- Editor -->
-                    <div class="xl:col-span-5 bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col justify-center">
+                    <div class="xl:col-span-5 bg-slate-900/80 p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col justify-center">
                         <h3 class="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight">
-                            <i data-lucide="settings" class="text-orange-500 w-7 h-7"></i> Kamera Ayarları
+                            <svg class="icon text-orange-500 w-7 h-7" aria-hidden="true"><use href="#i-sliders"/></svg> Kamera Ayarları
                         </h3>
                         
                         <div class="space-y-8">
@@ -107,7 +77,7 @@
                                 <div class="flex justify-between items-end">
                                     <div>
                                         <label for="vm-fov" class="text-sm font-bold text-slate-200 block">Görüş Açısı (FOV)</label>
-                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın kameraya olan uzaklığı</span>
+                                        <span class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Silahın kameraya olan uzaklığı</span>
                                     </div>
                                     <span id="vm-val-fov" class="text-xl font-black text-orange-400 font-mono w-12 text-right">68</span>
                                 </div>
@@ -118,7 +88,7 @@
                                 <div class="flex justify-between items-end">
                                     <div>
                                         <label for="vm-x" class="text-sm font-bold text-slate-200 block">X Ekseni (Sağ/Sol)</label>
-                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın yatay pozisyonu</span>
+                                        <span class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Silahın yatay pozisyonu</span>
                                     </div>
                                     <span id="vm-val-x" class="text-xl font-black text-orange-400 font-mono w-12 text-right">2.5</span>
                                 </div>
@@ -129,7 +99,7 @@
                                 <div class="flex justify-between items-end">
                                     <div>
                                         <label for="vm-y" class="text-sm font-bold text-slate-200 block">Y Ekseni (İleri/Geri)</label>
-                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın derinlik pozisyonu</span>
+                                        <span class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Silahın derinlik pozisyonu</span>
                                     </div>
                                     <span id="vm-val-y" class="text-xl font-black text-orange-400 font-mono w-12 text-right">0</span>
                                 </div>
@@ -140,7 +110,7 @@
                                 <div class="flex justify-between items-end">
                                     <div>
                                         <label for="vm-z" class="text-sm font-bold text-slate-200 block">Z Ekseni (Yukarı/Aşağı)</label>
-                                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Silahın dikey pozisyonu</span>
+                                        <span class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Silahın dikey pozisyonu</span>
                                     </div>
                                     <span id="vm-val-z" class="text-xl font-black text-orange-400 font-mono w-12 text-right">-1.5</span>
                                 </div>
@@ -151,14 +121,14 @@
     
                     <!-- Preview & Code -->
                     <div class="xl:col-span-7 flex flex-col space-y-6">
-                        <div class="relative w-full h-[450px] bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl perspective-800">
-                            <div class="absolute inset-0 opacity-40 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200')"></div>
-                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
-                            <div class="absolute top-1/2 left-1/2 w-2 h-2 bg-green-400 rounded-full -translate-x-1/2 -translate-y-1/2 shadow-[0_0_8px_#4ade80] z-20"></div> 
+                        <div class="relative w-full vm-preview bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl perspective-800">
+                            <div class="scene"></div>
+                            <div class="vignette"></div>
+                            <div class="absolute top-1/2 left-1/2 w-2 h-2 bg-green-400 rounded-full -translate-x-1/2 -translate-y-1/2 z-20"></div> 
                             
                             <!-- 1st Person Weapon SVG -->
                             <div id="vm-weapon-container" class="absolute bottom-0 z-10 transition-transform duration-100 ease-out will-change-transform" style="right: 10%; transform-origin: bottom right;">
-                                <svg width="450" height="350" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_25px_35px_rgba(0,0,0,0.8)]">
+                                <svg width="450" height="350" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="vm-weapon">
                                     <defs>
                                         <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#374151" /><stop offset="1" stop-color="#111827" /></linearGradient>
                                         <linearGradient id="metalLight" x1="0" y1="0" x2="300" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#4b5563" /><stop offset="1" stop-color="#1f2937" /></linearGradient>
@@ -183,14 +153,14 @@
                         </div>
                         
                         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl relative overflow-hidden group">
-                            <div class="absolute -right-10 -top-10 w-40 h-40 bg-orange-500/20 blur-3xl rounded-full"></div>
+                            <div class="glow"></div>
                             <h3 class="text-lg font-bold mb-3 flex items-center gap-2 text-white">
-                                <i data-lucide="settings" class="text-orange-500 w-5 h-5"></i> Yapılandırma Kodu
+                                <svg class="icon text-orange-500 w-5 h-5" aria-hidden="true"><use href="#i-sliders"/></svg> Yapılandırma Kodu
                             </h3>
                             <div class="bg-slate-950 p-4 rounded-2xl text-sm font-mono text-orange-400 break-all leading-relaxed border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <span id="vm-code"></span>
                                 <button onclick="copyCode('vm-code', this)" class="shrink-0 px-4 py-2 bg-slate-800 hover:bg-orange-500 text-white rounded-lg transition-all flex items-center gap-2 font-bold text-xs uppercase tracking-wider">
-                                    <i data-lucide="copy" class="w-4 h-4"></i> <span class="btn-text">Kopyala</span>
+                                    <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-copy"/></svg> <span class="btn-text">Kopyala</span>
                                 </button>
                             </div>
                         </div>
@@ -200,18 +170,18 @@
         </section>
 
         <!-- ================= CROSSHAIR TAB ================= -->
-        <section id="tab-crosshair" role="tabpanel" class="tab-content hidden">
+        <section id="tab-crosshair" role="tabpanel" aria-labelledby="btn-crosshair" class="tab-content hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 fade-in zoom-in-95">
                 <!-- Editor Side -->
                 <div class="lg:col-span-5 space-y-6">
                     <div>
                         <h2 class="text-4xl font-black tracking-tight mb-2 flex items-center gap-3">
-                            <i data-lucide="crosshair" class="text-orange-500 w-8 h-8"></i> Nişangah Atölyesi
+                            <svg class="icon text-orange-500 w-8 h-8" aria-hidden="true"><use href="#i-crosshair"/></svg> Nişangah Atölyesi
                         </h2>
                         <p class="text-slate-400 text-lg">CS2'nin Eylül 2026'da gelen piksel tabanlı nişangah sistemi için komut ve paylaşım kodu üretir.</p>
                     </div>
     
-                    <div class="bg-slate-900/60 backdrop-blur-md p-8 rounded-3xl border border-white/10 shadow-xl space-y-8">
+                    <div class="bg-slate-900/60 p-8 rounded-3xl border border-white/10 shadow-xl space-y-8">
                         <!-- Sliders -->
                         <div class="space-y-6">
                             <div class="space-y-3">
@@ -275,7 +245,7 @@
                 <!-- Preview Side -->
                 <div class="lg:col-span-7 flex flex-col justify-start space-y-8 mt-12 lg:mt-0">
                     <div class="relative w-full h-80 bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-700 shadow-2xl group">
-                        <div class="absolute inset-0 opacity-50 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000')"></div>
+                        <div class="scene"></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
                         <div class="absolute w-4 h-4 border border-white/5 pointer-events-none"></div>
                         
@@ -285,14 +255,14 @@
                     </div>
                     
                     <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-3xl rounded-full"></div>
+                            <div class="glow"></div>
                         <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
-                           <i data-lucide="copy" class="text-orange-500 w-5 h-5"></i> Konsol Kodun Hazır
+                           <svg class="icon text-orange-500 w-5 h-5" aria-hidden="true"><use href="#i-copy"/></svg> Konsol Kodun Hazır
                         </h3>
-                        <div class="bg-black/50 backdrop-blur-sm p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed border border-white/5 group-hover:border-orange-500/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="bg-black/50 p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed border border-white/5 group-hover:border-orange-500/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <span id="ch-code"></span>
                             <button onclick="copyCode('ch-code', this)" class="shrink-0 p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 font-bold">
-                                <i data-lucide="copy" class="w-4 h-4"></i> <span class="btn-text">Kopyala</span>
+                                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-copy"/></svg> <span class="btn-text">Kopyala</span>
                             </button>
                         </div>
 
@@ -301,7 +271,7 @@
                         <div class="bg-black/50 p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed border border-white/5 flex items-center justify-between gap-4">
                             <span id="ch-share"></span>
                             <button id="ch-share-copy" onclick="copyCode('ch-share', this)" aria-label="Paylaşım kodunu kopyala" class="shrink-0 p-3 bg-slate-800 hover:bg-orange-500 text-white rounded-xl transition-all flex items-center gap-2 font-bold">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-copy"/></svg>
                             </button>
                         </div>
                     </div>
@@ -310,15 +280,15 @@
         </section>
 
         <!-- ================= PRO DATABASE TAB ================= -->
-        <section id="tab-pro" role="tabpanel" class="tab-content hidden">
+        <section id="tab-pro" role="tabpanel" aria-labelledby="btn-pro" class="tab-content hidden">
             <div class="space-y-10 fade-in zoom-in-95">
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-slate-900/40 border border-white/5 p-8 rounded-3xl backdrop-blur-md">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-slate-900/40 border border-white/5 p-8 rounded-3xl">
                     <div class="max-w-xl">
                         <h2 class="text-4xl font-black mb-3 tracking-tight">Pro Veritabanı</h2>
                         <p class="text-slate-400 text-lg">Veriler <a href="https://prosettings.net/" class="text-orange-400 hover:underline">prosettings.net</a> sayfalarından, tarihleriyle birlikte. Oyuncular nişangahlarını haritaya göre bile değiştirebiliyor.</p>
                     </div>
                     <div class="relative w-full md:w-80">
-                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5"></i>
+                        <svg class="icon absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden="true"><use href="#i-search"/></svg>
                         <input type="text" id="pro-search" placeholder="Oyuncu veya takım ara" aria-label="Oyuncu veya takım ara" class="bg-slate-950 border border-slate-800 rounded-2xl py-4 pl-12 pr-4 w-full focus:outline-none focus:border-orange-500 transition-colors shadow-inner text-white font-medium">
                     </div>
                 </div>
@@ -329,113 +299,172 @@
         </section>
 
         <!-- ================= PERFORMANCE TAB ================= -->
-        <section id="tab-performance" role="tabpanel" class="tab-content hidden">
-            <div class="max-w-7xl mx-auto space-y-12 fade-in zoom-in-95">
-                <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
+        <section id="tab-performance" role="tabpanel" aria-labelledby="btn-performance" class="tab-content hidden">
+            <div class="perf fade-in">
+                <header class="text-center space-y-4 max-w-3xl mx-auto pt-8">
                     <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                        <i data-lucide="gauge" class="w-10 h-10"></i>
+                        <svg class="icon w-10 h-10" aria-hidden="true"><use href="#i-gauge"/></svg>
                     </div>
-                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Maksimum FPS & Performans</h2>
-                    <p class="text-slate-400 text-lg">CS2'de gerçekten çalışan başlatma seçenekleri, konsol komutları ve oyun içi ayarlar. CS:GO'dan kalan komutlar listede yok.</p>
-                </div>
-    
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
-                    <!-- Launch Options -->
-                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
-                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                            <i data-lucide="terminal" class="text-orange-500 w-7 h-7"></i> Başlatma Seçenekleri
-                        </h3>
-                        <p class="text-slate-400 mb-6 text-sm relative z-10">Steam'de CS2'ye sağ tıklayıp Özellikler > Genel sekmesindeki "Başlatma Seçenekleri" kısmına yapıştırın.</p>
-                        
-                        <div class="bg-black/50 p-5 rounded-2xl text-sm font-mono text-green-400 break-all leading-relaxed relative border border-white/5 group-hover:border-orange-500/30 transition-colors z-10 flex items-center justify-between gap-4">
-                            <span id="perf-launch">-console +exec autoexec</span>
-                            <button onclick="copyCode('perf-launch', this)" aria-label="Başlatma seçeneklerini kopyala" class="shrink-0 p-3 bg-slate-800 hover:bg-orange-500 text-white rounded-xl shadow-lg transition-all flex items-center gap-2 font-bold">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                            </button>
+                    <h2 class="hero-title">FPS ve performans</h2>
+                    <p class="text-slate-400 text-lg">Hangi ayar ne kadar FPS götürüyor, hangisi hiçbir işe yaramıyor. Sayılar başkalarının testlerinden: her birinin yanında tarihi ve bilgisayarı yazıyor.</p>
+                </header>
+
+                <nav class="perf-nav" aria-label="Performans bölümleri">
+                    <a href="#video">Video ayarları</a>
+                    <a href="#reflex">Reflex</a>
+                    <a href="#baslatma">Başlatma seçenekleri</a>
+                    <a href="#komutlar">Konsol</a>
+                    <a href="#olcum">Nasıl ölçülür</a>
+                    <a href="#windows">Windows</a>
+                    <a href="#efsaneler">Efsaneler</a>
+                    <a href="#faceit">FACEIT</a>
+                    <a href="#girdi">Snap Tap</a>
+                </nav>
+
+                <section id="video" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg> Video ayarları</h3>
+                    <div class="picks">
+                        <dl>
+                            <div><dt>Görüntü modu</dt><dd>Tam ekran</dd></div>
+                            <div><dt>Yenileme hızı</dt><dd>En yüksek</dd></div>
+                            <div><dt>Çözünürlük</dt><dd>Zevkine göre</dd></div>
+                            <div><dt>Dikey eşitleme</dt><dd>Kapalı*</dd></div>
+                            <div><dt>FSR</dt><dd>Kapalı</dd></div>
+                        </dl>
+                        <dl>
+                            <div><dt>Genel gölge kalitesi</dt><dd>Düşük veya Orta</dd></div>
+                            <div><dt>Dinamik gölgeler</dt><dd>Tümü</dd></div>
+                            <div><dt>MSAA</dt><dd>CMAA2 veya 2x</dd></div>
+                            <div><dt>Oyuncu kontrastı</dt><dd>Açık</dd></div>
+                            <div><dt>HDR</dt><dd>Performans</dd></div>
+                        </dl>
+                        <dl>
+                            <div><dt>Model ve doku</dt><dd>Düşük</dd></div>
+                            <div><dt>Gölgelendirici</dt><dd>Düşük</dd></div>
+                            <div><dt>Parçacık</dt><dd>Düşük</dd></div>
+                            <div><dt>Ortam kapatma</dt><dd>Kapalı</dd></div>
+                            <div><dt>NVIDIA Reflex</dt><dd><a href="#reflex">Ölç, seç</a></dd></div>
+                        </dl>
+                    </div>
+                    <p class="note">* G-Sync kullanıyorsan V-Sync ve Reflex'i de aç. Oyunun kendi önerisi bu. FPS yenileme hızının biraz altında sabitlenir, yırtılma olmaz. NVIDIA'ya göre gecikme, sınırsız FPS'e göre biraz yüksektir.</p>
+                    <ul class="list">
+                        <li><strong>Oyuncu gölgelerini "Dinamik gölgeler" ayarı belirler,</strong> gölge kalitesi değil. Oyundaki açıklama, "Yalnızca güneş" seçiminin özellikle kapalı alanlarda dezavantaj yaratabileceğini söylüyor.</li>
+                        <li><strong>Çözünürlük:</strong> aynı Nisan 2026 testinde 1920x1080'den 1280x960'a geçmek ortalamayı 740'tan 900 FPS'e, %1 low'u 275'ten 288'e çıkardı. Profesyonellerin %65'i 1280x960 kullanıyor (<a href="https://prosettings.net/guides/cs2-options">prosettings.net</a>, 21 Aralık 2026).</li>
+                        <li><strong>FSR</strong> yalnızca ekran kartın sınırdaysa FPS artırabilir ve görüntüyü bulanıklaştırır.</li>
+                    </ul>
+
+                    <h4>Ayarların FPS'e etkisi</h4>
+                    <p>Her satır, o ayarın en düşük değerine göre farkı gösterir. Kalın yazılanlar ortalamanın en az %5'ini götürüyor.</p>
+                    <div class="table-box" id="video-table"></div>
+                    <p class="note"><strong>%1 low neredeyse hiç oynamadı.</strong> En büyük düşüş Çok Yüksek parçacıkta (%4,5). Yani video ayarları ortalama FPS'i yükseltir, takılmayı çözmez. %3'ün altındaki %1 low farklarını gürültü say: test, koşular arasındaki oynamayı yayımlamamış.</p>
+                    <p class="note">Kaynaklar: <a href="https://github.com/9Erza/CS2-Optimization-Guide">9Erza</a>, 17-22 Nisan 2026, Ryzen 7 7800X3D, RX 9070 XT, Windows 11 (26200), 1280x960, 3 koşu ortalaması. <a href="https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/">Thour</a>, 25 Ağustos 2025, Ryzen 7 9800X3D, RTX 5070, 1280x960, karşılaştırma ayarı belirtilmemiş. İkisi de tek bilgisayar: seninkinde oranlar değişir, özellikle ekran kartın daha yavaşsa.</p>
+                </section>
+
+                <section id="reflex" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg> NVIDIA Reflex: açık mı, -noreflex mi?</h3>
+                    <p>İkisi de geçerli bir seçim. Reflex gecikmeyi düşürmek için var. Bazı oyuncular ise kapalıyken daha düzgün kare süresi görüyor. Her bilgisayar için geçerli bir test yayımlanmadı, <a href="#olcum">kendin ölç</a>.</p>
+                    <div class="two">
+                        <div class="box"><h4>Reflex açıksa</h4><p>Sürücüdeki "Düşük Gecikme Modu"nu ellemene gerek yok, Reflex onu geçersiz kılar.</p></div>
+                        <div class="box"><h4>-noreflex kullanıyorsan</h4><p>Sürücüde "Düşük Gecikme Modu"nu Açık veya Ultra yap.</p></div>
+                    </div>
+                    <div class="table-box" id="reflex-table"></div>
+                    <p class="note">-noreflex ile Ultra Low Latency'nin birlikte gecikmesini CS2'de ölçen bir kaynak bulamadım. Oyuna göre "Açık + Takviye" ekran kartına daha çok güç çektirir ve FPS'i biraz etkileyebilir.</p>
+                </section>
+
+                <section id="baslatma" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Başlatma seçenekleri</h3>
+                    <p>Steam'de CS2'ye sağ tıkla, Özellikler > Genel bölümündeki "Başlatma Seçenekleri" kutusuna yapıştır.</p>
+                    <div class="code-row">
+                        <code id="perf-launch">-console +exec autoexec</code>
+                        <button onclick="copyCode('perf-launch', this)" aria-label="Başlatma seçeneklerini kopyala" class="copy"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                    </div>
+                    <ul class="rows" id="launch-list"></ul>
+                </section>
+
+                <section id="komutlar" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg> Konsol komutları</h3>
+                    <p>Hiçbiri tek başına FPS kazandırmaz: ilki sınırı kaldırır, diğerleri durumu gösterir. FPS kazandırdığı ölçülmüş bir konsol komutu bulamadım.</p>
+                    <ul class="rows" id="perf-cmds-container"></ul>
+                </section>
+
+                <section id="olcum" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg> Nasıl ölçülür?</h3>
+                    <ol class="list steps">
+                        <li><strong>Haritayı al.</strong> Steam Atölyesi'nde <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3240880604">CS2 FPS Benchmark Dust2</a> haritasına abone ol. Giriş yapmadan bakınca sayfa kaldırılmış görünebiliyor, Aralık 2026'da oyuncular hâlâ sonuç paylaşıyordu.</li>
+                        <li><strong>Hazırlan.</strong> Bilgisayarı açtıktan sonra birkaç dakika bekle, arka plandaki programları kapat. Ana menüde <code>fps_max 0</code> yaz: FPS sınırı farkı gizler. FACEIT anti-cheat iki tarafta da aynı durumda olsun, Nisan 2026 testinde ortalamayı yaklaşık %5 düşürdü.</li>
+                        <li><strong>Çalıştır.</strong> <code>map_workshop 3240880604</code> yaz. İlk koşuyu sayma. Sonra 5 koşu yap ve konsoldaki "Avg" ile "P1" değerlerini yaz. P1, %1 low'un bir hesaplama biçimidir.</li>
+                        <li><strong>Tek bir şeyi değiştir.</strong> Gerekiyorsa oyunu veya Windows'u yeniden başlat, 5 koşu daha yap.</li>
+                        <li><strong>Geri al ve tekrar dene.</strong> Fark gerçekse eski ayara dönünce kaybolur, yeniden açınca geri gelir. Yalnızca yeniden başlatmak bile sonucu biraz değiştirebilir.</li>
+                    </ol>
+                    <p class="note"><strong>Tek koşudan sonuç çıkarma.</strong> Koşuların %2 oynadığı bir bilgisayarda (standart sapma) hiçbir şey değişmese bile tek koşuluk iki ölçüm yaklaşık %29 ihtimalle %3'ten fazla farklı çıkar. Başkasının FPS'iyle de karşılaştırma, yalnızca kendi öncen ve sonran anlamlı.</p>
+
+                    <form id="compare" class="compare">
+                        <h4>Koşularını karşılaştır</h4>
+                        <p>Ortalamaları veya P1 değerlerini yaz, ikisini karıştırma. Her tarafta en az 3 sayı olmalı.</p>
+                        <div class="two">
+                            <label>Önce <textarea id="runs-before" rows="2" inputmode="decimal" placeholder="400 404 396 402 398"></textarea></label>
+                            <label>Sonra <textarea id="runs-after" rows="2" inputmode="decimal" placeholder="420 424 416 422 418"></textarea></label>
                         </div>
-                        
-                        <ul class="mt-6 space-y-3 text-sm text-slate-300 relative z-10">
-                            <li><span class="text-green-400 font-bold">-console:</span> Oyun açılınca konsolu açar. İsteğe bağlı.</li>
-                            <li><span class="text-green-400 font-bold">+exec autoexec:</span> autoexec.cfg dosyanı çalıştırır. Dosyan yoksa gerekmez.</li>
-                            <li><span class="text-orange-500 font-bold">-vulkan:</span> DirectX 11 yerine Vulkan kullanır. Sonuç donanıma göre değişir, eklemeden önce ve sonra ölç.</li>
-                            <li><span class="text-red-400 font-bold">-novid, -nojoy:</span> CS2'de ölçülebilir bir etkisi yok.</li>
-                            <li><span class="text-red-400 font-bold">-high:</span> Kanıtlanmış bir FPS artışı yok, ses ve girdi iş parçacıklarını geciktirebilir.</li>
-                            <li><span class="text-red-400 font-bold">-threads, -tickrate:</span> İlki motorun kendi ayarını bozar, ikincisi yalnızca kendi açtığın sunucuyu etkiler.</li>
-                        </ul>
-                    </div>
-    
-                    <!-- Network Commands -->
-                    <div class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 blur-[60px] rounded-full"></div>
-                        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 tracking-tight text-white relative z-10">
-                            <i data-lucide="cpu" class="text-orange-500 w-7 h-7"></i> Ağ & Optimizasyon Komutları
-                        </h3>
-                        <p class="text-slate-400 mb-6 text-sm relative z-10">Konsola (~) yapıştır veya autoexec.cfg dosyana ekle. Hepsi 16 Aralık 2026 sürümünde mevcut.</p>
-                        <div class="space-y-4 relative z-10" id="perf-cmds-container">
-                            <!-- Injected by JS -->
-                        </div>
-                    </div>
-    
-                    <!-- Video Settings -->
-                    <div class="lg:col-span-2 bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-32 bg-orange-500/5 blur-[80px] rounded-full"></div>
-                        <h3 class="text-2xl font-black mb-8 flex items-center gap-3 tracking-tight text-white relative z-10 justify-center">
-                            <i data-lucide="monitor" class="text-orange-500 w-7 h-7"></i> Rekabetçi Video Ayarları
-                        </h3>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Çözünürlük & Ekran</h4>
-                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Görüntü Modu</span> <span class="text-white">Tam Ekran</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Çözünürlük</span> <span class="text-white">4:3 (Stretched)*</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Yenileme Hızı</span> <span class="text-white">Maksimum (Hz)</span></li>
-                                </ul>
-                                <p class="text-[10px] text-slate-500 mt-3">*Pro oyuncuların %80'i rakip modellerini genişletmek için 4:3 kullanır.</p>
-                            </div>
-                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (1)</h4>
-                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Oyuncu Kontrastı</span> <span class="text-green-400">Açık</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Dikey Eşitleme</span> <span class="text-red-400">Kapalı</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>MSAA</span> <span class="text-white">4x veya 8x</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Gölge Kalitesi</span> <span class="text-orange-400">Yüksek*</span></li>
-                                </ul>
-                                <p class="text-[10px] text-slate-500 mt-3">*CS2'de oyuncu gölgeleri avantaj sağlar. Yüksekte tutulmalı.</p>
-                            </div>
-                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Gelişmiş Görüntü (2)</h4>
-                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Model / Doku</span> <span class="text-white">Düşük</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Shader Detayı</span> <span class="text-white">Düşük</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Parçacık Detayı</span> <span class="text-white">Düşük</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Ortam Kapatma</span> <span class="text-white">Kapalı</span></li>
-                                </ul>
-                            </div>
-                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-white/5">
-                                <h4 class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Yeni Teknolojiler</h4>
-                                <ul class="space-y-2 text-sm text-slate-300 font-medium">
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>NVIDIA Reflex</span> <span class="text-green-400">Açık + Takviye</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>FSR</span> <span class="text-red-400">Kapalı</span></li>
-                                    <li class="flex justify-between border-b border-white/5 pb-2"><span>HDR</span> <span class="text-white">Performans</span></li>
-                                </ul>
-                                <p class="text-[10px] text-slate-500 mt-3">FSR (FidelityFX) açmak FPS artırır ancak görüntüyü çok bulanıklaştırır.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                        <output id="compare-result" for="runs-before runs-after">Sonuç burada görünecek.</output>
+                    </form>
+                </section>
+
+                <section id="windows" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg> Windows kontrol listesi</h3>
+                    <ul class="list checks">
+                        <li><strong>Windows güncel olsun.</strong> Windows 11 25H2 veya 26H2 kullan. 24H2'nin Home ve Pro sürümleri <a href="https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information">artık güncelleme almıyor</a>, FACEIT de güvenlik güncellemesi eksik sistemi kabul etmiyor.</li>
+                        <li><strong>Yenileme hızı en yüksekte olsun.</strong> Ayarlar > Sistem > Ekran > Gelişmiş ekran.</li>
+                        <li><strong>Oyun Modu açık kalsın.</strong> CS2'de ölçülen fark %0,6, yani gürültü. Ama Ryzen 9 7900X3D ve 7950X3D için AMD <a href="https://www.tomshardware.com/news/amd-ryzen-7000x3d-install-guide">Oyun Modu, güncel Xbox Game Bar ve yonga seti sürücüsünü</a> birlikte istiyor. Bu işlemcilerde ve ardılları 9900X3D ile 9950X3D'de Game Bar'ı kaldırma.</li>
+                        <li><strong>Arka plan kaydını kapat.</strong> Ayarlar > Oyun > Yakalamalar.</li>
+                        <li><strong>Windows ile açılan programları azalt.</strong> Görev Yöneticisi > Başlangıç uygulamaları. Maçta gerçekten çalışan yük bunlardır.</li>
+                        <li><strong>Güç planına dokunman gerekmiyor.</strong> Masaüstünde Dengeli ile Yüksek performans arasında kazanç ölçülmedi.</li>
+                        <li><strong>Fare ivmesini kapatmak</strong> masaüstünü etkiler. CS2 fareyi zaten doğrudan okur.</li>
+                        <li><strong>Evde biri indirme yaparken pingin fırlıyorsa</strong> sorun Windows'ta değil, modemdeki kuyruktadır. Kablo kullan, modeminde varsa SQM'i aç.</li>
+                        <li class="no"><strong>Şunları kapatma:</strong> Defender, Windows Update, TPM, Secure Boot, VBS. FPS için yeterli bir neden yok, FACEIT bunların çoğunu istiyor.</li>
+                    </ul>
+                    <h4>Bunları yapan araçlar</h4>
+                    <p>Üçü de Zazzop'un ve değişiklikleri önce gösterir. Birini seç, üst üste çalıştırma.</p>
+                    <ul class="rows">
+                        <li><div><a href="https://github.com/Zazzop/CS2-Windows-Boost">CS2-Windows-Boost</a><p>Gereksizleri kapatır, menüden geri alınır. Önce ve sonra ölçümü vardır. Yeni başlayana uygun.</p></div></li>
+                        <li><div><a href="https://github.com/Zazzop/CS2-Competitive-Optimizer">CS2-Competitive-Optimizer</a><p>Her ayarın kanıt düzeyini yazar, ölçer ve geri alır. Komut satırı aracıdır.</p></div></li>
+                        <li><div><a href="https://github.com/Zazzop/CS-FPS-OS">CS-FPS-OS</a><p>En kapsamlısı: Windows'u yalnızca CS2 için sadeleştirir. Kaldırdığı uygulamalar kendiliğinden geri gelmez.</p></div></li>
+                    </ul>
+                </section>
+
+                <section id="efsaneler" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> İşe yaramayan ayarlar</h3>
+                    <p>Rehberlerde sık geçen ama CS2'de kazancı ölçülmemiş ayarlar. <code>-high</code> ve <code>-threads</code> için <a href="#baslatma">başlatma seçeneklerine</a> bak.</p>
+                    <ul class="rows" id="myth-list"></ul>
+                </section>
+
+                <section id="faceit" class="card">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> FACEIT neleri istiyor?</h3>
+                    <p>FACEIT'in destek sayfalarından, 22 Aralık 2026'da okundu.</p>
+                    <ul class="list">
+                        <li><strong>TPM 2.0 ve Secure Boot:</strong> 25 Kasım 2025'ten beri herkes için zorunlu.</li>
+                        <li><strong>IOMMU ve VBS:</strong> kademeli olarak zorunlu oluyor. 3000 Elo üstünde IOMMU Ağustos 2025'ten beri şart, VBS de IOMMU'nun düzgün çalışması için isteniyor.</li>
+                        <li><strong>Bellek Bütünlüğü (HVCI):</strong> yalnızca anti-cheat senden isterse gerekli. Güvenlik için açık kalması iyidir.</li>
+                        <li><strong>Windows 10:</strong> 22H2 sürümü ve Genişletilmiş Güvenlik Güncelleştirmeleri (ESU) ile Ekim 2027'ye kadar. Sonrasında Windows 11 zorunlu.</li>
+                    </ul>
+                    <p class="note">Kaynaklar: <a href="https://support.faceit.com/hc/en-us/articles/22851956652956">zorunlu ayarlar</a>, <a href="https://support.faceit.com/hc/en-us/articles/23117181142556-Windows-Security-Requirements-FAQ">Windows gereksinimleri</a> (1 Ekim 2026), <a href="https://support.faceit.com/hc/en-us/articles/8546882512284">Bellek Bütünlüğü</a> (21 Temmuz 2026).</p>
+                </section>
+
+                <section id="girdi" class="card warn">
+                    <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg> Snap Tap ve çoklu tuş atamaları</h3>
+                    <p>Klavyendeki <strong>Snap Tap</strong> (SOCD) gibi otomatik hareket özelliklerini maça girmeden kapat. Valve, Ağustos 2024'ten beri tek tuşla birden fazla hareketi otomatikleştiren oyuncuları resmi sunuculardan <a href="https://gamingonlinux.com/2024/08/valve-bans-keyboard-automation-in-counter-strike-2-update">atabiliyor</a>.</p>
+                    <p>Birden fazla hareket veya ateş komutu içeren tuş atamaları da (örneğin zıplama ve bomba atma) CS2'de çalışmıyor. FACEIT'in kuralı ayrı olabilir, oynamadan önce güncel kurallarına bak.</p>
+                </section>
             </div>
         </section>
 
         <!-- ================= EQUIPMENT TAB ================= -->
-        <section id="tab-equipment" role="tabpanel" class="tab-content hidden">
+        <section id="tab-equipment" role="tabpanel" aria-labelledby="btn-equipment" class="tab-content hidden">
             <div class="max-w-7xl mx-auto space-y-10 fade-in zoom-in-95">
                 <div class="text-center space-y-4 max-w-3xl mx-auto pt-8">
                     <div class="inline-block p-4 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl text-white mb-2 shadow-lg shadow-orange-500/30 rotate-3">
-                        <i data-lucide="sliders" class="w-10 h-10"></i>
+                        <svg class="icon w-10 h-10" aria-hidden="true"><use href="#i-sliders"/></svg>
                     </div>
-                    <h2 class="text-5xl font-black italic tracking-tighter uppercase drop-shadow-lg">Pro Ekipman & Monitör Ayarları</h2>
+                    <h2 class="hero-title">Pro Ekipman &amp; Monitör Ayarları</h2>
                     <p class="text-slate-400 text-lg">Yıldız oyuncuların kullandığı fare hassasiyetleri, oyun içi görüntü ayarları ve monitör profilleri.</p>
                 </div>
     
@@ -456,13 +485,13 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-white/5 py-12 mt-20 relative z-10 bg-slate-950/80 backdrop-blur-md">
+    <footer class="border-t border-white/5 py-12 mt-20 relative z-10 bg-slate-950/80">
         <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-3 opacity-60">
-                <div class="bg-slate-800 p-2 rounded-lg"><i data-lucide="zap" class="text-orange-500 w-4 h-4"></i></div>
+                <div class="bg-slate-800 p-2 rounded-lg"><svg class="icon text-orange-500 w-4 h-4" aria-hidden="true"><use href="#i-zap"/></svg></div>
                 <span class="font-black italic text-lg tracking-tight">CS2<span class="text-orange-500">PRO</span>LAB</span>
             </div>
-            <p class="text-slate-500 text-sm font-medium">CS2 PRO LAB. Valve veya oyuncularla bağlantılı değildir.</p>
+            <p class="text-slate-400 text-sm font-medium">CS2 PRO LAB. Valve veya oyuncularla bağlantılı değildir.</p>
             <div class="flex gap-6 text-slate-400 text-sm font-bold uppercase tracking-wider">
                 <a href="https://github.com/Zazzop/CS2-Knowledgebase" class="hover:text-orange-500 transition-colors">GitHub</a>
             </div>
@@ -471,7 +500,9 @@
 
     <!-- JavaScript Logic -->
     <script src="crosshair.js"></script>
+    <script src="measure.js"></script>
     <script src="data.js"></script>
+    <script src="performance.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
