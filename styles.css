@@ -85,7 +85,8 @@ input[type=range]::-moz-range-thumb { height: 16px; width: 16px; border: 0; bord
 .rows div { min-width: 0; }
 .rows li > div > :first-child { font-weight: 700; }
 .rows p { margin-top: .125rem; font-size: .875rem; color: rgb(148 163 184); }
-.badge { flex-shrink: 0; padding: .25rem .625rem; border: 1px solid; border-radius: 9999px; font-size: .75rem; font-weight: 700; white-space: nowrap; color: rgb(148 163 184); }
+.badge { flex-shrink: 0; padding: .25rem .625rem; border: 1px solid; border-radius: 9999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.badge.none { color: rgb(148 163 184); }
 .badge.use { color: rgb(74 222 128); }
 .badge.optional { color: rgb(203 213 225); }
 .badge.test { color: rgb(251 146 60); }
