@@ -36,6 +36,11 @@ test('komutlarda CS:GO döneminden kalan ad yok', () => {
     assert.equal(new Set(names).size, names.length);
 });
 
+test('dış çizgi açıkken rengi de yazılıyor', () => {
+    assert.match(Crosshair.commands(player('frozen').crosshair), /drawoutline 2; cl_crosshairoutline_r 0; .*cl_crosshairoutline_a 150;/);
+    assert.ok(!Crosshair.commands({}).includes('outline_a'));
+});
+
 test('oyuncu kayıtları eksiksiz ve CS2 sınırları içinde', () => {
     assert.equal(new Set(players.map(p => p.id)).size, players.length);
     for (const p of players) {

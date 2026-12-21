@@ -2,7 +2,7 @@
 // Komut adları ve sınırlar: https://github.com/SteamDatabase/GameTracking-CS2 (CS2 1.42.0.2, 16 Aralık 2026)
 const Crosshair = (() => {
     const DEFAULTS = {
-        height: 1080, style: 4, length: 8, thickness: 2, gap: 4, dot: false, tStyle: false, outline: 0,
+        height: 1080, style: 4, length: 8, thickness: 2, gap: 4, dot: false, tStyle: false, outline: 0, outlineAlpha: 255,
         r: 0, g: 255, b: 0, a: 255, spread: 255, split: 3, dynamics: [128, 145, 12]
     };
 
@@ -28,6 +28,8 @@ const Crosshair = (() => {
             ['cl_crosshairdot', s.dot ? 1 : 0],
             ['cl_crosshair_t', s.tStyle ? 1 : 0],
             ['cl_crosshair_drawoutline', s.outline],
+            // Önizleme siyah çiziyor: önceki nişangahtan kalan dış çizgi rengi sonucu değiştirmesin.
+            ...(s.outline ? [['cl_crosshairoutline_r', 0], ['cl_crosshairoutline_g', 0], ['cl_crosshairoutline_b', 0], ['cl_crosshairoutline_a', s.outlineAlpha]] : []),
             ['cl_crosshair_recoil', 0],
             ['cl_crosshaircolor_r', s.r],
             ['cl_crosshaircolor_g', s.g],

@@ -70,7 +70,7 @@ const PLAYERS = [
     },
     {
         id: 'frozen', name: 'frozen', team: 'FaZe', role: 'Rifler', checked: '07.12.2026',
-        crosshair: { height: 960, length: 2, thickness: 2, gap: 1, ...GREEN, outline: 2, spread: 227 },
+        crosshair: { height: 960, length: 2, thickness: 2, gap: 1, ...GREEN, outline: 2, outlineAlpha: 150, spread: 227 },
         mouse: { dpi: 400, sens: 2, hz: 4000, zoom: 0.8 }, video: { res: '1280x960', ratio: '4:3', scaling: 'Stretched' }
     }
 ].map(p => ({ ...p, viewmodel: { ...VIEWMODEL, ...p.viewmodel } }));
