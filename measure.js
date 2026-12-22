@@ -3,9 +3,9 @@ const Measure = (() => {
     // %95 güven için iki yönlü t değerleri, serbestlik derecesi 1-18.
     const T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101];
 
-    // "460,4 455.1 471" gibi yazımları okur. Virgül, ardından bir iki rakam geliyorsa ondalıktır, değilse ayırıcıdır.
+    // "460,4 455.1 471" gibi yazımları okur. Virgül, ardından bir iki rakam geliyorsa ondalıktır, değilse ayırıcıdır. "P1" gibi adların içindeki rakamı saymaz.
     function parse(text) {
-        return (text.match(/\d+\.\d+|\d+,\d{1,2}(?!\d)|\d+/g) ?? [])
+        return (text.match(/(?<![A-Za-z%]\d*)(?:\d+\.\d+|\d+,\d{1,2}(?!\d)|\d+)/g) ?? [])
             .map(n => Number(n.replace(',', '.')))
             .filter(n => n > 0);
     }

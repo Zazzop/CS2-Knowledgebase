@@ -17,10 +17,8 @@ test('video tablosu ölçümle uyumlu ve metindeki iddialar doğru', () => {
         assert.ok(l.avg <= 0 && l.avg > -15, l.key);
         assert.ok(l.other === undefined || (l.other < 0 && l.other > -30), l.key);
     }
-    const worst = levels.reduce((a, b) => b.low < a.low ? b : a);
-    assert.equal(worst.key, 'Particle Detail Çok Yüksek');
-    assert.equal(worst.low.toFixed(1), '-4.5');
-    assert.ok(levels.filter(l => l !== worst).every(l => Math.abs(l.low) < 3), 'geri kalan %1 low farkları gürültü sınırında');
+    const beyondNoise = levels.filter(l => Math.abs(l.low) >= 3).map(l => `${l.key} ${l.low.toFixed(1)}`);
+    assert.deepEqual(beyondNoise, ['Particle Detail Çok Yüksek -4.5', 'Texture Filtering Trilinear -6.5']);
     const cost = key => levels.find(l => l.key === key).avg.toFixed(1);
     assert.equal(cost('Global Shadow Quality Çok Yüksek'), '-10.2');
     assert.equal(cost('MSAA 8x'), '-11.6');

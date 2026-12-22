@@ -42,9 +42,9 @@
                 <h1 class="text-3xl font-black tracking-tighter italic drop-shadow-md">CS2<span class="text-orange-500">PRO</span>LAB</h1>
             </div>
             <div class="flex overflow-x-auto bg-slate-900/50 p-1.5 rounded-xl border border-white/5" id="nav-tabs" role="tablist" aria-label="Bölümler">
-                <button id="btn-viewmodel" data-tab="viewmodel" role="tab" aria-controls="tab-viewmodel" class="tab-btn">Viewmodel</button>
-                <button id="btn-crosshair" data-tab="crosshair" role="tab" aria-controls="tab-crosshair" class="tab-btn">Crosshair</button>
-                <button id="btn-pro" data-tab="pro" role="tab" aria-controls="tab-pro" class="tab-btn">Pro Database</button>
+                <button id="btn-viewmodel" data-tab="viewmodel" role="tab" aria-controls="tab-viewmodel" class="tab-btn" lang="en">Viewmodel</button>
+                <button id="btn-crosshair" data-tab="crosshair" role="tab" aria-controls="tab-crosshair" class="tab-btn" lang="en">Crosshair</button>
+                <button id="btn-pro" data-tab="pro" role="tab" aria-controls="tab-pro" class="tab-btn" lang="en">Pro Database</button>
                 <button id="btn-performance" data-tab="performance" role="tab" aria-controls="tab-performance" class="tab-btn">Performans</button>
                 <button id="btn-equipment" data-tab="equipment" role="tab" aria-controls="tab-equipment" class="tab-btn">Ekipman</button>
             </div>
@@ -354,9 +354,9 @@
                     </ul>
 
                     <h4>Ayarların FPS'e etkisi</h4>
-                    <p>Her satır, o ayarın en düşük değerine göre farkı gösterir. Kalın yazılanlar ortalamanın en az %5'ini götürüyor.</p>
+                    <p>Nisan 2026 sütunları, o ayarın en düşük değerine göre farkı gösterir. Ağustos 2025 kaynağı neye göre ölçtüğünü yazmamış. Kalın yazılanlar ortalamanın en az %5'ini götürüyor.</p>
                     <div class="table-box" id="video-table"></div>
-                    <p class="note"><strong>%1 low neredeyse hiç oynamadı.</strong> En büyük düşüş Çok Yüksek parçacıkta (%4,5). Yani video ayarları ortalama FPS'i yükseltir, takılmayı çözmez. %3'ün altındaki %1 low farklarını gürültü say: test, koşular arasındaki oynamayı yayımlamamış.</p>
+                    <p class="note"><strong>%1 low neredeyse hiç oynamadı.</strong> İki istisna var: Trilinear doku filtreleme (%6,5) ve Çok Yüksek parçacık (%4,5). Yani video ayarları ortalama FPS'i yükseltir, takılmayı çözmez. %3'ün altındaki %1 low farklarını gürültü say: test, koşular arasındaki oynamayı yayımlamamış.</p>
                     <p class="note">Kaynaklar: <a href="https://github.com/9Erza/CS2-Optimization-Guide">9Erza</a>, 17-22 Nisan 2026, Ryzen 7 7800X3D, RX 9070 XT, Windows 11 (26200), 1280x960, 3 koşu ortalaması. <a href="https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/">Thour</a>, 25 Ağustos 2025, Ryzen 7 9800X3D, RTX 5070, 1280x960, karşılaştırma ayarı belirtilmemiş. İkisi de tek bilgisayar: seninkinde oranlar değişir, özellikle ekran kartın daha yavaşsa.</p>
                 </section>
 
@@ -383,7 +383,7 @@
 
                 <section id="komutlar" class="card">
                     <h3 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg> Konsol komutları</h3>
-                    <p>Hiçbiri tek başına FPS kazandırmaz: ilki sınırı kaldırır, diğerleri durumu gösterir. FPS kazandırdığı ölçülmüş bir konsol komutu bulamadım.</p>
+                    <p>Hiçbiri tek başına FPS kazandırmaz: ilki sınırı kaldırır, sonuncusu ağ tamponunu ayarlar, diğerleri durumu gösterir. FPS kazandırdığı ölçülmüş bir konsol komutu bulamadım.</p>
                     <ul class="rows" id="perf-cmds-container"></ul>
                 </section>
 
@@ -400,7 +400,7 @@
 
                     <form id="compare" class="compare">
                         <h4>Koşularını karşılaştır</h4>
-                        <p>Ortalamaları veya P1 değerlerini yaz, ikisini karıştırma. Her tarafta en az 3 sayı olmalı.</p>
+                        <p>Ortalamaları veya P1 değerlerini yaz, ikisini karıştırma. Satırın tamamını değil, yalnızca sayıyı yapıştır. Her tarafta en az 3 sayı olmalı.</p>
                         <div class="two">
                             <label>Önce <textarea id="runs-before" rows="2" inputmode="decimal" placeholder="400 404 396 402 398"></textarea></label>
                             <label>Sonra <textarea id="runs-after" rows="2" inputmode="decimal" placeholder="420 424 416 422 418"></textarea></label>
@@ -423,7 +423,7 @@
                         <li class="no"><strong>Şunları kapatma:</strong> Defender, Windows Update, TPM, Secure Boot, VBS. FPS için yeterli bir neden yok, FACEIT bunların çoğunu istiyor.</li>
                     </ul>
                     <h4>Bunları yapan araçlar</h4>
-                    <p>Üçü de Zazzop'un ve değişiklikleri önce gösterir. Birini seç, üst üste çalıştırma.</p>
+                    <p>Üçü de Zazzop'un ve üçünde de önizleme var. Birini seç, üst üste çalıştırma.</p>
                     <ul class="rows">
                         <li><div><a href="https://github.com/Zazzop/CS2-Windows-Boost">CS2-Windows-Boost</a><p>Gereksizleri kapatır, menüden geri alınır. Önce ve sonra ölçümü vardır. Yeni başlayana uygun.</p></div></li>
                         <li><div><a href="https://github.com/Zazzop/CS2-Competitive-Optimizer">CS2-Competitive-Optimizer</a><p>Her ayarın kanıt düzeyini yazar, ölçer ve geri alır. Komut satırı aracıdır.</p></div></li>

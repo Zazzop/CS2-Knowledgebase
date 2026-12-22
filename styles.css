@@ -113,7 +113,7 @@ input[type=range]::-moz-range-thumb { height: 16px; width: 16px; border: 0; bord
 .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 1rem; border: 1px solid rgb(249 115 22 / .4); border-radius: 1rem; }
 .compare h4 { margin: 0; }
 .compare label { font-weight: 700; }
-.compare textarea { display: block; width: 100%; margin-top: .25rem; padding: .75rem; border: 1px solid rgb(71 85 105); border-radius: .75rem; background: rgb(2 6 23); color: #fff; font-weight: 400; }
+.compare textarea { display: block; width: 100%; resize: vertical; margin-top: .25rem; padding: .75rem; border: 1px solid rgb(71 85 105); border-radius: .75rem; background: rgb(2 6 23); color: #fff; font-weight: 400; }
 .compare output { display: block; min-height: 3rem; color: #fff; }
 
 @media (min-width: 640px) {

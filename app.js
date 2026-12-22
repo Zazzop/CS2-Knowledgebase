@@ -184,7 +184,7 @@
                         <h3 class="font-black text-2xl tracking-tight text-white">${p.name}</h3>
                         <div class="flex gap-2 items-center mt-1">
                             <span class="text-orange-400 font-bold text-sm bg-orange-500/10 px-2 py-0.5 rounded">${p.team}</span>
-                            <span class="text-slate-400 text-xs font-semibold uppercase">${p.role}</span>
+                            <span class="text-slate-400 text-xs font-semibold uppercase" lang="en">${p.role}</span>
                         </div>
                     </div>
                 </div>
@@ -229,7 +229,7 @@
         const { avg, low } = PERFORMANCE.videoBaseline;
         const cost = n => `<td${n <= -5 ? ' class="heavy"' : ''}>${n === undefined ? '–' : signed(n)}</td>`;
         return `<table>
-            <caption class="sr-only">Video ayarlarının en düşük değere göre FPS farkı</caption>
+            <caption class="sr-only">Video ayarlarının FPS'e etkisi</caption>
             <thead><tr><th scope="col">Değer</th><th scope="col">Ortalama<span>Nisan 2026</span></th><th scope="col">%1 low<span>Nisan 2026</span></th><th scope="col">Ortalama<span>Ağustos 2025</span></th></tr></thead>
             ${PERFORMANCE.video.map(s => `<tbody>
                 <tr class="group-row"><th scope="rowgroup" colspan="4">${s.name} <small>${s.en}</small><b>Öneri: ${s.pick}</b></th></tr>
@@ -326,7 +326,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-1 gap-3">` + PLAYERS.map(x => `
             <button data-player="${x.id}">
                 <span class="font-black text-lg tracking-tight block">${x.name}</span>
-                <span class="text-xs font-bold uppercase tracking-wider opacity-70">${x.team} • ${x.role}</span>
+                <span class="text-xs font-bold uppercase tracking-wider opacity-70" lang="en">${x.team} • ${x.role}</span>
             </button>`).join('') + '</div>';
         $('eq-sidebar').addEventListener('click', e => {
             const button = e.target.closest('[data-player]');

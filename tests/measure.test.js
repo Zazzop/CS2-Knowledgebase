@@ -27,5 +27,6 @@ test('üçten az koşuyla karar verilmiyor, aynı koşular sıfıra bölmüyor',
 
 test('sayılar farklı yazımlarla okunuyor', () => {
     assert.deepEqual(Measure.parse('460,4 455.1\n471; 400,404 463.125 Avg=1200'), [460.4, 455.1, 471, 400, 404, 463.125, 1200]);
+    assert.deepEqual(Measure.parse('Avg=460.4, P1=181.1'), [460.4, 181.1]);
     assert.deepEqual(Measure.parse('0 yok'), []);
 });
